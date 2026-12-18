@@ -1,0 +1,30 @@
+# Llaves privadas y registros locales de licencias (NUNCA subir a GitHub)
+admin_licencias/claves/
+admin_licencias/registro_licencias.json
+admin_licencias/*.pem
+admin_licencias/*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Flutter / Dart
+app_titi/.dart_tool/
+app_titi/.packages
+app_titi/build/
+app_titi/.flutter-plugins
+app_titi/.flutter-plugins-dependencies
+app_titi/windows/flutter/ephemeral/
+app_titi/android/.gradle/
+app_titi/android/local.properties
+app_titi/android/**/GeneratedPluginRegistrant.java
+app_titi/android/**/GeneratedPluginRegistrant.swift
+*.iml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

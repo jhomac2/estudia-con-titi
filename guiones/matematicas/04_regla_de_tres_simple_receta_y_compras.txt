@@ -1,0 +1,56 @@
+================================================================
+GUION 04 — MATEMÁTICAS APLICADAS (NIVEL INTERMEDIO - BACHILLERATO: 9.º - 1.º BGU)
+PROFE: Área de Matemáticas / Álgebra (Estudia con TITI)
+TEMA: Regla de tres simple (directa vs. inversa) — Compras y albañiles
+DURACIÓN ESTIMADA: 50 - 60 segundos
+================================================================
+
+1. TÍTULO SUGERIDO (TikTok / Reels / Shorts):
+El error #1 en Regla de Tres (y cómo saber si es directa o inversa)
+
+2. TEXTO DE PORTADA (MINIATURA):
+Regla de 3: ¿Directa o Inversa?
+
+3. PREPARACIÓN DEL PIZARRÓN PEQUEÑO:
+[ESCRIBIR ANTES DE GRABAR]:
+  A) 3 panes -> $1.50
+     6 panes -> $ ?
+
+  B) 2 pintores -> 6 horas
+     4 pintores -> ? horas
+
+----------------------------------------------------------------
+4. GUION HABLADO (PASO A PASO)
+----------------------------------------------------------------
+
+[0:00 - 0:03 | HOOK / GANCHO]
+"La regla de tres sale en el colegio, en exámenes de ingreso y hasta en el supermercado... pero casi todos la hacen al revés en el caso B."
+
+[0:03 - 0:10 | RETENEDOR / PROBLEMA]
+"Antes de multiplicar en cruz como robot, hazte una pregunta de sentido común de la vida real: ¿suben juntos o uno sube y el otro baja?"
+
+[0:10 - 0:42 | DESARROLLO CON ANALOGÍA + PIZARRÓN]
+(Señalas el ejemplo A)
+"Caso A: Si compro MÁS panes, ¿pago MÁS dinero o menos? ¡MÁS dinero! Suben los dos juntos -> es DIRECTA.
+Aquí sí multiplicas en cruz: 6 por 1.50 dividido para 3... te da $3 dólares." (Escribes = $3.00).
+
+(Señalas el ejemplo B)
+"Ahora mira el Caso B: 2 pintores pintan una pared en 6 horas. Si contrato el doble (4 pintores), ¿se demoran MÁS horas o MENOS horas?"
+(Pausa breve de 1 segundo)
+"¡MENOS horas! Uno sube y el otro baja -> es INVERSA.
+Si multiplicaras en cruz te saldría 12 horas, ¡ilógico! En la inversa multiplicas DE FRENTE: 2 por 6 = 12, dividido para 4 = 3 horas." (Escribes = 3 horas).
+
+[0:42 - 0:55 | CTA / LLAMADO A LA ACCIÓN]
+"Si alguna vez te salió que más trabajadores se demoran más tiempo, dale like y guarda esto.
+Practica estos problemas con ejercicios guiados en nuestra app TITI. Link en el perfil."
+
+----------------------------------------------------------------
+5. DESCRIPCIÓN (CAPTION) Y HASHTAGS
+----------------------------------------------------------------
+Descripción:
+Cómo no equivocarte nunca entre Regla de Tres Directa e Inversa usando puro sentido común:
+- Suben juntos (más panes -> más dinero) = Directa (en cruz).
+- Uno sube y el otro baja (más pintores -> menos horas) = Inversa (de frente).
+
+Hashtags:
+#regladetres #matematicas #examenuniversidad #bachillerato #estudiacontiti

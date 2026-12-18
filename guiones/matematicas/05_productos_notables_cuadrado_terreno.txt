@@ -1,0 +1,61 @@
+================================================================
+GUION 05 — ÁLGEBRA DE BACHILLERATO (NIVEL 1.º - 3.º BACHILLERATO)
+PROFE: Área de Matemáticas / Álgebra (Estudia con TITI)
+TEMA: Binomio al cuadrado (a + b)² — Por qué NO es a² + b² (analogía del terreno)
+DURACIÓN ESTIMADA: 50 - 60 segundos
+================================================================
+
+1. TÍTULO SUGERIDO (TikTok / Reels / Shorts):
+Por qué (a + b)² NO es a² + b² (el error más famoso del Álgebra)
+
+2. TEXTO DE PORTADA (MINIATURA):
+NO hagas (x + 3)² = x² + 9 ❌
+
+3. PREPARACIÓN DEL PIZARRÓN PEQUEÑO:
+[ESCRIBIR ANTES DE GRABAR]:
+  ERROR: (x + 3)² = x² + 9  ❌
+
+  [Dibujar un cuadrado grande dividido en 4 partes:
+   arriba/izquierda medidas "x" y "3", formando:
+   - cuadrado x*x
+   - rectángulo 3*x
+   - rectángulo 3*x
+   - cuadrado 3*3]
+
+----------------------------------------------------------------
+4. GUION HABLADO (PASO A PASO)
+----------------------------------------------------------------
+
+[0:00 - 0:03 | HOOK / GANCHO]
+"Si alguna vez escribiste que (x + 3)² es igual a x² + 9, acaba de morir un gatito matemático... mira por qué te falta un pedazo."
+
+[0:03 - 0:10 | RETENEDOR / PROBLEMA]
+"Imagina que tienes un terreno cuadrado que mide 'x' metros, y decides ampliarlo 3 metros de largo y 3 metros de ancho."
+
+[0:10 - 0:42 | DESARROLLO CON ANALOGÍA + PIZARRÓN]
+(Señalas las 4 zonas del cuadrado dibujado en el pizarrón)
+"Si solo calculas el terreno original (x²) y la esquinita nueva (3² = 9), ¡estás regalando estos dos rectángulos de aquí al lado!"
+(Señalas los dos rectángulos marcados como 3x y 3x).
+
+"Cada rectángulo mide 3 por x, es decir 3x. Como son DOS rectángulos iguales, ahí hay 6x escondidos."
+
+(Escribes la fórmula resuelta debajo del dibujo)
+"Por eso el binomio al cuadrado siempre tiene 3 partes:
+1. El primero al cuadrado: x²
+2. MÁS el doble del primero por el segundo (los dos rectángulos): 2 · x · 3 = 6x
+3. MÁS el segundo al cuadrado: 3² = 9.
+
+Resultado real: x² + 6x + 9."
+
+[0:42 - 0:54 | CTA / LLAMADO A LA ACCIÓN]
+"Guarda este video para Bachillerato y exámenes de ingreso a la U.
+En la app TITI tienes el módulo completo de Álgebra y Productos Notables paso a paso. Entra al link del perfil."
+
+----------------------------------------------------------------
+5. DESCRIPCIÓN (CAPTION) Y HASHTAGS
+----------------------------------------------------------------
+Descripción:
+La explicación visual de por qué (a + b)² = a² + 2ab + b² y no a² + b². Si te pierdes en Álgebra de Bachillerato, practica desde cero con nuestra app TITI y clases en Estudia con TITI.
+
+Hashtags:
+#algebra #productosnotables #binomioalcuadrado #bachillerato #preuniversitario #estudiacontiti

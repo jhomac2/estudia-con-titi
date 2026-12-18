@@ -1,0 +1,475 @@
+import 'package:app_titi/domain/models/curriculum_models.dart';
+import 'package:app_titi/domain/models/license_models.dart';
+import 'package:app_titi/ui/core/titi_theme.dart';
+import 'package:app_titi/ui/features/exam/view_models/exam_view_model.dart';
+import 'package:app_titi/ui/features/exam/views/exam_simulator_screen.dart';
+import 'package:app_titi/ui/features/home/view_models/home_view_model.dart';
+import 'package:app_titi/ui/features/home/views/module_detail_screen.dart';
+import 'package:app_titi/ui/features/license/view_models/license_view_model.dart';
+import 'package:app_titi/ui/features/license/views/license_screen.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+/// Responsive main shell for TITI supporting Android and Windows desktop layouts.
+class HomeScreen extends StatefulWidget {
+  /// Creates a [HomeScreen].
+  const HomeScreen({
+    super.key,
+    required this.homeViewModel,
+    required this.examViewModel,
+    required this.licenseViewModel,
+  });
+
+  /// Study modules and progress ViewModel.
+  final HomeViewModel homeViewModel;
+
+  /// Timed exam simulator ViewModel.
+  final ExamViewModel examViewModel;
+
+  /// Offline licensing ViewModel.
+  final LicenseViewModel licenseViewModel;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const double _largeScreenBreakpoint = 720;
+  int _selectedTab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        widget.homeViewModel,
+        widget.licenseViewModel,
+      ]),
+      builder: (context, _) {
+        final hasFullAccess = widget.licenseViewModel.hasFullAccess;
+        final licenseStatus = widget.licenseViewModel.status;
+
+        final body = switch (_selectedTab) {
+          0 => _SubjectFeed(
+              subject: SubjectArea.matematicas,
+              homeViewModel: widget.homeViewModel,
+              hasFullAccess: hasFullAccess,
+              licenseStatus: licenseStatus,
+              onGoToLicense: () => setState(() => _selectedTab = 3),
+            ),
+          1 => _SubjectFeed(
+              subject: SubjectArea.lenguaje,
+              homeViewModel: widget.homeViewModel,
+              hasFullAccess: hasFullAccess,
+              licenseStatus: licenseStatus,
+              onGoToLicense: () => setState(() => _selectedTab = 3),
+            ),
+          2 => ExamSimulatorScreen(
+              viewModel: widget.examViewModel,
+              hasFullAccess: hasFullAccess,
+              onGoToLicense: () => setState(() => _selectedTab = 3),
+            ),
+          _ => LicenseScreen(viewModel: widget.licenseViewModel),
+        };
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= _largeScreenBreakpoint;
+            return Scaffold(
+              appBar: AppBar(
+                title: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 15,
+                      backgroundColor: TitiTheme.navy,
+                      child: Text(
+                        'T',
+                        style: TextStyle(
+                          color: TitiTheme.ivory,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Text('TITI · Estudia con TITI'),
+                  ],
+                ),
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: ActionChip(
+                      avatar: Icon(
+                        hasFullAccess
+                            ? Icons.verified_rounded
+                            : Icons.lock_open_rounded,
+                        size: 16,
+                        color: hasFullAccess ? TitiTheme.teal : TitiTheme.coral,
+                      ),
+                      label: Text(
+                        hasFullAccess
+                            ? '${licenseStatus?.daysRemaining ?? 0}d activos'
+                            : 'Vista previa',
+                      ),
+                      backgroundColor: TitiTheme.sand,
+                      side: BorderSide.none,
+                      onPressed: () => setState(() => _selectedTab = 3),
+                    ),
+                  ),
+                ],
+              ),
+              body: isWide
+                  ? Row(
+                      children: [
+                        NavigationRail(
+                          selectedIndex: _selectedTab,
+                          onDestinationSelected: (i) =>
+                              setState(() => _selectedTab = i),
+                          backgroundColor: TitiTheme.sand,
+                          labelType: NavigationRailLabelType.all,
+                          destinations: const [
+                            NavigationRailDestination(
+                              icon: Icon(Icons.calculate_outlined),
+                              selectedIcon: Icon(Icons.calculate_rounded),
+                              label: Text('Matemáticas'),
+                            ),
+                            NavigationRailDestination(
+                              icon: Icon(Icons.menu_book_outlined),
+                              selectedIcon: Icon(Icons.menu_book_rounded),
+                              label: Text('Lenguaje'),
+                            ),
+                            NavigationRailDestination(
+                              icon: Icon(Icons.quiz_outlined),
+                              selectedIcon: Icon(Icons.quiz_rounded),
+                              label: Text('Simulador'),
+                            ),
+                            NavigationRailDestination(
+                              icon: Icon(Icons.vpn_key_outlined),
+                              selectedIcon: Icon(Icons.vpn_key_rounded),
+                              label: Text('Licencia'),
+                            ),
+                          ],
+                        ),
+                        const VerticalDivider(width: 1, color: TitiTheme.border),
+                        Expanded(child: body),
+                      ],
+                    )
+                  : body,
+              bottomNavigationBar: isWide
+                  ? null
+                  : NavigationBar(
+                      selectedIndex: _selectedTab,
+                      onDestinationSelected: (i) =>
+                          setState(() => _selectedTab = i),
+                      backgroundColor: TitiTheme.surface,
+                      destinations: const [
+                        NavigationDestination(
+                          icon: Icon(Icons.calculate_outlined),
+                          selectedIcon: Icon(Icons.calculate_rounded),
+                          label: 'Matemáticas',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.menu_book_outlined),
+                          selectedIcon: Icon(Icons.menu_book_rounded),
+                          label: 'Lenguaje',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.quiz_outlined),
+                          selectedIcon: Icon(Icons.quiz_rounded),
+                          label: 'Simulador',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.vpn_key_outlined),
+                          selectedIcon: Icon(Icons.vpn_key_rounded),
+                          label: 'Licencia',
+                        ),
+                      ],
+                    ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SubjectFeed extends StatelessWidget {
+  const _SubjectFeed({
+    required this.subject,
+    required this.homeViewModel,
+    required this.hasFullAccess,
+    required this.licenseStatus,
+    required this.onGoToLicense,
+  });
+
+  final SubjectArea subject;
+  final HomeViewModel homeViewModel;
+  final bool hasFullAccess;
+  final LicenseStatus? licenseStatus;
+  final VoidCallback onGoToLicense;
+
+  @override
+  Widget build(BuildContext context) {
+    final modules = homeViewModel.modulesForSubject(subject);
+    final completed = homeViewModel.completedModules;
+    final subjectTitle = subject == SubjectArea.matematicas
+        ? 'Matemáticas y Álgebra desde cero'
+        : 'Lenguaje, Ortografía y Lectura';
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 880),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            _ProgressHeader(
+              title: subjectTitle,
+              completedCount: completed.length,
+              totalCount: homeViewModel.totalModulesCount,
+              bestExamPct: homeViewModel.bestExamPct,
+              licenseStatus: licenseStatus,
+              onGoToLicense: onGoToLicense,
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilterChip(
+                  label: const Text('Todos los niveles'),
+                  selected: homeViewModel.selectedGradeBand == null,
+                  onSelected: (_) => homeViewModel.setGradeBand(null),
+                ),
+                FilterChip(
+                  label: const Text('8.º - 10.º EGB'),
+                  selected:
+                      homeViewModel.selectedGradeBand == GradeBand.basicaSuperior,
+                  onSelected: (_) =>
+                      homeViewModel.setGradeBand(GradeBand.basicaSuperior),
+                ),
+                FilterChip(
+                  label: const Text('1.º - 3.º Bachillerato'),
+                  selected:
+                      homeViewModel.selectedGradeBand == GradeBand.bachillerato,
+                  onSelected: (_) =>
+                      homeViewModel.setGradeBand(GradeBand.bachillerato),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ...modules.map((m) {
+              final unlocked = hasFullAccess || m.isFreePreview;
+              final isDone = completed.contains(m.id);
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    if (!unlocked) {
+                      onGoToLicense();
+                      return;
+                    }
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ModuleDetailScreen(
+                          module: m,
+                          isCompleted: isDone,
+                          onMarkCompleted: () =>
+                              homeViewModel.markCompleted(m.id),
+                        ),
+                      ),
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: unlocked
+                                ? (isDone ? TitiTheme.teal : TitiTheme.navy)
+                                : TitiTheme.sand,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            unlocked
+                                ? (isDone
+                                    ? Icons.check_rounded
+                                    : Icons.play_arrow_rounded)
+                                : Icons.lock_rounded,
+                            color: unlocked ? Colors.white : TitiTheme.slate,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    m.gradeLabel,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: TitiTheme.coral,
+                                    ),
+                                  ),
+                                  if (m.isFreePreview && !hasFullAccess)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFE6F3F1),
+                                        borderRadius: BorderRadius.circular(99),
+                                      ),
+                                      child: const Text(
+                                        'Gratis',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          color: TitiTheme.teal,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                m.title,
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: TitiTheme.navy,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                m.subtitle,
+                                style: const TextStyle(
+                                  color: TitiTheme.slate,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          unlocked
+                              ? Icons.chevron_right_rounded
+                              : Icons.vpn_key_outlined,
+                          color: TitiTheme.slate,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressHeader extends StatelessWidget {
+  const _ProgressHeader({
+    required this.title,
+    required this.completedCount,
+    required this.totalCount,
+    required this.bestExamPct,
+    required this.licenseStatus,
+    required this.onGoToLicense,
+  });
+
+  final String title;
+  final int completedCount;
+  final int totalCount;
+  final int bestExamPct;
+  final LicenseStatus? licenseStatus;
+  final VoidCallback onGoToLicense;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLocked = licenseStatus != null && !licenseStatus!.hasFullAccess;
+
+    return Card(
+      color: TitiTheme.sand,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: TitiTheme.navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                Text(
+                  'Módulos completados: $completedCount / $totalCount',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: TitiTheme.navy,
+                  ),
+                ),
+                Text(
+                  'Mejor simulacro: $bestExamPct%',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: TitiTheme.teal,
+                  ),
+                ),
+              ],
+            ),
+            if (isLocked) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: TitiTheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: TitiTheme.border),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        licenseStatus!.message,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: TitiTheme.navy,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton(
+                      onPressed: onGoToLicense,
+                      child: const Text('Activar'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

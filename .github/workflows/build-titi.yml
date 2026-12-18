@@ -1,0 +1,97 @@
+name: Compilar App TITI (Android y Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app_titi/**'
+      - '.github/workflows/build-titi.yml'
+    tags:
+      - 'v*'
+
+jobs:
+  pruebas:
+    name: Analizar y Probar Flutter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app_titi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  compilar-android:
+    name: Compilar Android (.apk)
+    needs: pruebas
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app_titi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - name: Renombrar APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk ../TITI-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TITI-Android-APK
+          path: TITI-Android.apk
+
+  compilar-windows:
+    name: Compilar Windows (.exe)
+    needs: pruebas
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app_titi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter config --enable-windows-desktop
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Empaquetar carpeta Release de Windows
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "../TITI-Windows.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TITI-Windows-ZIP
+          path: TITI-Windows.zip
+
+  publicar-release:
+    name: Publicar Release en GitHub
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [compilar-android, compilar-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Crear GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/TITI-Android-APK/TITI-Android.apk
+            artifacts/TITI-Windows-ZIP/TITI-Windows.zip

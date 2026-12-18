@@ -1,0 +1,57 @@
+================================================================
+GUION 02 — ÁLGEBRA DESDE CERO (NIVEL BÁSICO - INTERMEDIO: 8.º - 9.º EGB)
+PROFE: Área de Matemáticas / Álgebra (Estudia con TITI)
+TEMA: Despejar la X (Ecuaciones de 1.º grado) — Analogía del Puente y Peaje
+DURACIÓN ESTIMADA: 50 - 55 segundos
+================================================================
+
+1. TÍTULO SUGERIDO (TikTok / Reels / Shorts):
+Cómo despejar X en 40 segundos usando la regla del puente
+
+2. TEXTO DE PORTADA (MINIATURA):
+Despejar la X: La regla del PUENTE
+
+3. PREPARACIÓN DEL PIZARRÓN PEQUEÑO:
+[ESCRIBIR ANTES DE GRABAR]:
+  2x + 4 = 14
+
+[DEJAR ESPACIO DEBAJO PARA RESOLVER PASO A PASO]
+[TENER A LA MANO]: Marcador rojo para dibujar una flecha/puente sobre el signo "=".
+
+----------------------------------------------------------------
+4. GUION HABLADO (PASO A PASO)
+----------------------------------------------------------------
+
+[0:00 - 0:03 | HOOK / GANCHO]
+"Si ves una 'x' en matemáticas y ya te quieres rendir, mírate estos 45 segundos que te destraban todo el álgebra."
+
+[0:03 - 0:09 | RETENEDOR / PROBLEMA]
+"Despejar 'x' es simplemente dejarla sola en su casa (a un lado del igual), echando a los demás al otro lado."
+
+[0:09 - 0:40 | DESARROLLO CON ANALOGÍA + PIZARRÓN]
+(Señalas el signo "=" en 2x + 4 = 14)
+"Imagina que este '=' es un puente con peaje. Cada vez que un número cruza el puente, tiene que pagar el peaje haciendo la operación CONTRARIA."
+
+(Encierras el "+ 4" y dibujas una flecha saltando sobre el "=")
+"Primero echamos al que está más suelto: este '+4' está sumando. Cuando cruza el puente, pasa RESTANDO."
+(Escribes debajo:  2x = 14 - 4   y abajo:  2x = 10).
+
+"Ahora nos quedó '2x = 10'. Cuando un número está pegado a la 'x' sin signo en medio, está MULTIPLICANDO.
+Para cruzar el puente hacia donde está el 10, pasa haciendo lo contrario: DIVIDIENDO."
+(Escribes debajo:  x = 10 / 2   y abajo:  x = 5).
+
+"Y listo: x vale 5. Comprobamos rápido en la vida real: 2 veces 5 es 10, más 4 igual 14."
+
+[0:40 - 0:52 | CTA / LLAMADO A LA ACCIÓN]
+"Si te sirvió, guárdalo y comenta qué ecuación quieres que resolvamos en el siguiente video.
+En nuestra app TITI puedes practicar ecuaciones paso a paso y hacer simuladores sin internet. Link en el perfil."
+
+----------------------------------------------------------------
+5. DESCRIPCIÓN (CAPTION) Y HASHTAGS
+----------------------------------------------------------------
+Descripción:
+Serie Álgebra desde CERO (Parte 2): Cómo despejar X con la analogía del puente y el peaje (operación contraria al cruzar el "=").
+Nivelaciones de Matemáticas y Lenguaje de 8vo EGB a 3ro BGU en Estudia con TITI.
+
+Hashtags:
+#algebra #despejarx #ecuaciones #matematicasfaciles #estudiacontiti #colegio

@@ -1,0 +1,60 @@
+================================================================
+GUION 03 — MATEMÁTICAS DESDE CERO (NIVEL INTERMEDIO: 8.º - 10.º EGB)
+PROFE: Área de Matemáticas / Álgebra (Estudia con TITI)
+TEMA: Sumar fracciones con distinto denominador — Analogía de monedas / idiomas
+DURACIÓN ESTIMADA: 50 - 60 segundos
+================================================================
+
+1. TÍTULO SUGERIDO (TikTok / Reels / Shorts):
+Por qué NO puedes sumar fracciones directo (explicado con billetes)
+
+2. TEXTO DE PORTADA (MINIATURA):
+Fracciones SIN sufrir (Carita Feliz)
+
+3. PREPARACIÓN DEL PIZARRÓN PEQUEÑO:
+[ESCRIBIR ANTES DE GRABAR]:
+   1     1
+  --- + --- =
+   2     3
+
+[TENER A LA MANO]: Marcador rojo para trazar la "carita feliz" (aspa y base).
+
+----------------------------------------------------------------
+4. GUION HABLADO (PASO A PASO)
+----------------------------------------------------------------
+
+[0:00 - 0:03 | HOOK / GANCHO]
+"Si tú haces 1+1=2 y 2+3=5 para sumar fracciones... detente, porque aquí está por qué eso no funciona en la vida real."
+
+[0:03 - 0:11 | RETENEDOR / PROBLEMA]
+"El número de abajo dice el TAMAÑO o el IDIOMA de la moneda. No puedes sumar 1 dólar más 1 euro y decir que tienes 2 dólares: primero tienes que cambiarlos a la misma moneda."
+
+[0:11 - 0:42 | DESARROLLO CON ANALOGÍA + PIZARRÓN]
+"Aquí tienes medios y tercios: tamaños distintos. Para pasarlos al mismo tamaño en 5 segundos, usa la técnica de la Carita Feliz."
+
+(Trazas con marcador rojo la sonrisa debajo: 2 × 3)
+"1. Sonrisa abajo: multiplicas los de abajo. 2 por 3 = 6. Ese es tu nuevo tamaño común: sextos."
+(Escribes /6 en la respuesta).
+
+(Trazas la diagonal 1 × 3)
+"2. Ojo izquierdo en cruz: 1 por 3 = 3." (Escribes 3 arriba).
+
+(Trazas la diagonal 2 × 1)
+"3. Ojo derecho en cruz: 2 por 1 = 2. Como dice '+', sumas: 3 + 2."
+(Escribes (3 + 2)/6 = 5/6).
+
+"¡Listo! 5/6. Ahora sí sumaste cosas del mismo tamaño, como sumar 3 pedazos de pizza más 2 pedazos iguales."
+
+[0:42 - 0:54 | CTA / LLAMADO A LA ACCIÓN]
+"Guarda este video para tus deberes. ¿Quieres aprender también cuándo es mejor usar mínimo común múltiplo? Comenta 'MCM'.
+Descarga TITI o agenda tu clase en Estudia con TITI (link en el perfil)."
+
+----------------------------------------------------------------
+5. DESCRIPCIÓN (CAPTION) Y HASHTAGS
+----------------------------------------------------------------
+Descripción:
+Por qué en fracciones no se suma directo de lado a lado: el denominador marca el "tamaño" o "moneda". Aprende el método rápido de la Carita Feliz.
+Estudia con TITI — Nivelación desde cero en Matemáticas y Lenguaje.
+
+Hashtags:
+#fracciones #matematicas #caritafeliz #colegio #nivelacion #estudiacontiti
