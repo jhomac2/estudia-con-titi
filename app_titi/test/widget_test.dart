@@ -2,6 +2,7 @@ import 'package:app_titi/data/repositories/curriculum_repository.dart';
 import 'package:app_titi/data/repositories/license_repository.dart';
 import 'package:app_titi/data/repositories/progress_repository.dart';
 import 'package:app_titi/data/services/license_crypto_service.dart';
+import 'package:app_titi/domain/models/curriculum_models.dart';
 import 'package:app_titi/main.dart';
 import 'package:app_titi/ui/features/exam/view_models/exam_view_model.dart';
 import 'package:app_titi/ui/features/home/view_models/home_view_model.dart';
@@ -18,7 +19,26 @@ const String _validToken =
     'TITI1.eyJkIjoiVElUSS1URVNULTk5OTkiLCJlIjoiMjAyNy0wMS0xNyIsImkiOiIyMDI2LTEyLTE4IiwicCI6Ik1lbnN1YWwgMzAgZGlhcyIsInYiOjF9.oh7F74vHcR-dgciPhMfKd1H8KmVEM1MBVrPlRjO-SfRYa2vYTGpUIdckGcfhWmZmr8m28HPBMl4uCrbfyCtLAQ';
 
 void main() {
-  testWidgets('Free preview opens lesson and license activation unlocks TITI',
+  test('Curriculum includes 24 progressive modules and balanced exam bank', () {
+    final repo = CurriculumRepository();
+    final math = repo.getModules(subject: SubjectArea.matematicas);
+    final lang = repo.getModules(subject: SubjectArea.lenguaje);
+
+    expect(math.length, 12);
+    expect(lang.length, 12);
+    for (final module in [...math, ...lang]) {
+      expect(module.flashcards.length, greaterThanOrEqualTo(3));
+      expect(module.questions.length, greaterThanOrEqualTo(4));
+    }
+
+    final mixedExam = repo.buildExamQuestions(maxQuestions: 10);
+    expect(mixedExam.length, 10);
+    expect(mixedExam.any((q) => q.subject == SubjectArea.matematicas), isTrue);
+    expect(mixedExam.any((q) => q.subject == SubjectArea.lenguaje), isTrue);
+  });
+
+  testWidgets(
+      'Free preview shows visual diagram, flip flashcards, and license activation unlocks TITI',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -54,14 +74,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Free preview badge should be visible on the initial module.
     expect(find.text('Ley de los Signos: Amigos y Enemigos'), findsOneWidget);
     expect(find.text('Gratis'), findsOneWidget);
 
-    // Open free preview lesson and verify analogy + chalkboard + practice quiz.
     await tester.tap(find.text('Ley de los Signos: Amigos y Enemigos'));
     await tester.pumpAndSettle();
+
+    expect(find.text('ESQUEMA VISUAL'), findsOneWidget);
     expect(find.text('La regla de Amigos (+) y Enemigos (-)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Flashcards rápidas'), 250.0);
+    expect(find.text('¿Qué da (-) × (-)?'), findsOneWidget);
+    await tester.tap(find.text('¿Qué da (-) × (-)?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Positivo (+)'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('PIZARRÓN PASO A PASO'),
@@ -74,7 +100,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('¡Correcto!'), findsOneWidget);
 
-    // Return to home and navigate to Licencia tab.
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -89,8 +114,11 @@ void main() {
     await tester.tap(find.text('Activar TITI'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Acceso completo activo'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Acceso completo activo'),
+      -300.0,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Acceso completo activo'), findsOneWidget);
     expect(licenseVm.hasFullAccess, isTrue);
   });

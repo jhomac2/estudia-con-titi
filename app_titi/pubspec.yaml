@@ -1,7 +1,7 @@
 name: app_titi
 description: "TITI — Aplicación nativa de estudio offline para Estudia con TITI (8.º EGB a 3.º Bachillerato)."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.3

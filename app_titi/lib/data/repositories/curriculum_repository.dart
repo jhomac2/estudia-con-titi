@@ -16,19 +16,42 @@ class CurriculumRepository {
       ..sort((a, b) => a.order.compareTo(b.order));
   }
 
-  /// Builds a balanced offline practice exam from the curriculum question bank.
+  /// Builds a balanced offline practice exam spreading questions across modules.
   List<PracticeQuestion> buildExamQuestions({
     SubjectArea? subject,
     GradeBand? gradeBand,
     int maxQuestions = 10,
   }) {
-    final pool = <PracticeQuestion>[];
-    for (final module in getModules(subject: subject, gradeBand: gradeBand)) {
-      pool.addAll(module.questions);
+    final modules = getModules(subject: subject, gradeBand: gradeBand);
+    final mathQueues = modules
+        .where((m) => m.subject == SubjectArea.matematicas && m.questions.isNotEmpty)
+        .map((m) => List<PracticeQuestion>.from(m.questions))
+        .toList();
+    final langQueues = modules
+        .where((m) => m.subject == SubjectArea.lenguaje && m.questions.isNotEmpty)
+        .map((m) => List<PracticeQuestion>.from(m.questions))
+        .toList();
+
+    final interleavedQueues = <List<PracticeQuestion>>[];
+    final maxLen = mathQueues.length > langQueues.length
+        ? mathQueues.length
+        : langQueues.length;
+    for (var i = 0; i < maxLen; i++) {
+      if (i < mathQueues.length) interleavedQueues.add(mathQueues[i]);
+      if (i < langQueues.length) interleavedQueues.add(langQueues[i]);
     }
-    if (pool.length <= maxQuestions) {
-      return pool;
+
+    final result = <PracticeQuestion>[];
+    var added = true;
+    while (added && result.length < maxQuestions) {
+      added = false;
+      for (final queue in interleavedQueues) {
+        if (queue.isNotEmpty && result.length < maxQuestions) {
+          result.add(queue.removeAt(0));
+          added = true;
+        }
+      }
     }
-    return pool.take(maxQuestions).toList();
+    return result;
   }
 }

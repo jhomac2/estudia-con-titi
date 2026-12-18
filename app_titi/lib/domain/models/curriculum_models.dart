@@ -10,6 +10,57 @@ enum GradeBand {
   bachillerato,
 }
 
+/// Visual diagram theme rendered offline inside each study module.
+enum LessonVisualType {
+  signMatrix,
+  numberLineDebt,
+  pemdasPyramid,
+  fractionPie,
+  powerTree,
+  balanceBridge,
+  proportionBars,
+  polynomialGroups,
+  areaSquare,
+  coordinateLines,
+  triangleTrig,
+  statsBars,
+  guardBodyguard,
+  segaBuilding,
+  spellingShield,
+  fourRoles,
+  trafficComma,
+  grammarBlocks,
+  syntaxTrain,
+  connectorSigns,
+  readingPyramid,
+  literaryPrism,
+  essayPillars,
+  apaCitation,
+}
+
+/// Interactive tap-to-flip flashcard summarizing a key rule or trap.
+class FlashcardItem {
+  /// Creates an immutable [FlashcardItem].
+  const FlashcardItem({
+    required this.frontTitle,
+    required this.frontPrompt,
+    required this.backAnswer,
+    required this.example,
+  });
+
+  /// Short label on the front (e.g., "Trampa común" or "Regla rápida").
+  final String frontTitle;
+
+  /// Question or concept shown before flipping.
+  final String frontPrompt;
+
+  /// Concise answer revealed on tap.
+  final String backAnswer;
+
+  /// Short concrete example illustrating the rule.
+  final String example;
+}
+
 /// A single step inside a worked example or chalkboard breakdown.
 class WorkedStep {
   /// Creates an immutable worked step.
@@ -68,7 +119,7 @@ class PracticeQuestion {
   final String stepByStepSolution;
 }
 
-/// Complete offline study unit containing analogy, board steps, and practice.
+/// Complete offline study unit containing visual diagram, flashcards, board steps, and practice.
 class StudyModule {
   /// Creates an immutable study module.
   const StudyModule({
@@ -82,6 +133,8 @@ class StudyModule {
     required this.analogyTitle,
     required this.analogyBody,
     required this.keyRule,
+    required this.visualType,
+    required this.flashcards,
     required this.workedSteps,
     required this.questions,
     this.isFreePreview = false,
@@ -111,11 +164,17 @@ class StudyModule {
   /// Title of the real-life analogy section.
   final String analogyTitle;
 
-  /// Real-life analogy explanation in everyday language.
+  /// Concise real-life analogy explanation in everyday language.
   final String analogyBody;
 
   /// Memorable takeaway rule.
   final String keyRule;
+
+  /// Vector diagram type displayed at the top of the lesson.
+  final LessonVisualType visualType;
+
+  /// Interactive flip flashcards for quick visual review.
+  final List<FlashcardItem> flashcards;
 
   /// Step-by-step worked example simulating the whiteboard.
   final List<WorkedStep> workedSteps;

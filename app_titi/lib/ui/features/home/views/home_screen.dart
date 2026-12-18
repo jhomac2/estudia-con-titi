@@ -120,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? Row(
                       children: [
                         NavigationRail(
+                          minWidth: 96,
                           selectedIndex: _selectedTab,
                           onDestinationSelected: (i) =>
                               setState(() => _selectedTab = i),
@@ -358,6 +359,21 @@ class _SubjectFeed extends StatelessWidget {
                                   fontSize: 13.5,
                                 ),
                               ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  _MiniStatChip(
+                                    icon: Icons.style_rounded,
+                                    label: '${m.flashcards.length} flashcards',
+                                  ),
+                                  _MiniStatChip(
+                                    icon: Icons.edit_note_rounded,
+                                    label: '${m.questions.length} ejercicios',
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
                         ),
@@ -418,6 +434,16 @@ class _ProgressHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: totalCount == 0 ? 0 : completedCount / totalCount,
+                minHeight: 8,
+                backgroundColor: TitiTheme.surface,
+                color: TitiTheme.teal,
+              ),
+            ),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 16,
               runSpacing: 8,
@@ -469,6 +495,43 @@ class _ProgressHeader extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MiniStatChip extends StatelessWidget {
+  const _MiniStatChip({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: TitiTheme.ivory,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: TitiTheme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: TitiTheme.slate),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: TitiTheme.slate,
+            ),
+          ),
+        ],
       ),
     );
   }

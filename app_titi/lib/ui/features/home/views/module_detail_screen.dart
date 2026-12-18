@@ -1,9 +1,11 @@
 import 'package:app_titi/domain/models/curriculum_models.dart';
 import 'package:app_titi/ui/core/titi_theme.dart';
+import 'package:app_titi/ui/features/home/widgets/flashcard_deck.dart';
+import 'package:app_titi/ui/features/home/widgets/lesson_visual_card.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// Interactive lesson view with real-life analogy, chalkboard steps, and practice quiz.
+/// Interactive lesson view with visual diagram, flashcards, chalkboard, and quiz.
 class ModuleDetailScreen extends StatefulWidget {
   /// Creates a [ModuleDetailScreen].
   const ModuleDetailScreen({
@@ -29,12 +31,16 @@ class ModuleDetailScreen extends StatefulWidget {
 class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
   final Map<int, int> _chosenAnswers = {};
   late bool _completed = widget.isCompleted;
+  late int _visibleBoardSteps = widget.module.workedSteps.length;
 
   @override
   Widget build(BuildContext context) {
     final m = widget.module;
     final subjectColor =
         m.subject == SubjectArea.matematicas ? TitiTheme.coral : TitiTheme.teal;
+    final correctCount = _chosenAnswers.entries.where((e) {
+      return m.questions[e.key].correctIndex == e.value;
+    }).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -56,7 +62,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             children: [
               Wrap(
                 spacing: 8,
@@ -79,11 +85,16 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 12),
+              LessonVisualCard(
+                visualType: m.visualType,
+                accentColor: subjectColor,
+              ),
               const SizedBox(height: 14),
-              // Analogy Card
+              // Analogy & Rule Card
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -95,7 +106,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                             child: Text(
                               m.analogyTitle,
                               style: const TextStyle(
-                                fontSize: 18,
+                                fontSize: 17.5,
                                 fontWeight: FontWeight.w800,
                                 color: TitiTheme.navy,
                               ),
@@ -103,19 +114,19 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Text(
                         m.analogyBody,
                         style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.55,
+                          fontSize: 14.5,
+                          height: 1.5,
                           color: TitiTheme.navy,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: TitiTheme.sand,
                           borderRadius: BorderRadius.circular(12),
@@ -125,6 +136,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                           'Regla clave: ${m.keyRule}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
+                            fontSize: 13.5,
                             color: TitiTheme.navy,
                           ),
                         ),
@@ -133,10 +145,16 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
+              // Interactive Flip Flashcards
+              FlashcardDeck(
+                cards: m.flashcards,
+                accentColor: subjectColor,
+              ),
+              const SizedBox(height: 20),
               // Chalkboard Worked Example
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: TitiTheme.chalkboard,
                   borderRadius: BorderRadius.circular(18),
@@ -148,54 +166,119 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'PIZARRÓN PASO A PASO',
-                      style: TextStyle(
-                        color: Color(0xFFF4B183),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.1,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'PIZARRÓN PASO A PASO',
+                          style: TextStyle(
+                            color: Color(0xFFF4B183),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              _visibleBoardSteps = _visibleBoardSteps <
+                                      m.workedSteps.length
+                                  ? m.workedSteps.length
+                                  : 1;
+                            });
+                          },
+                          child: Text(
+                            _visibleBoardSteps < m.workedSteps.length
+                                ? 'Mostrar todos'
+                                : 'Modo paso a paso',
+                            style: const TextStyle(
+                              color: Color(0xFFF4B183),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    ...m.workedSteps.map(
-                      (step) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Paso ${step.stepNumber}: ${step.boardLine}',
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
+                    const SizedBox(height: 8),
+                    ...m.workedSteps.take(_visibleBoardSteps).map(
+                          (step) => Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              step.explanation,
-                              style: const TextStyle(
-                                color: Color(0xFFD3E1EC),
-                                fontSize: 13.5,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Paso ${step.stepNumber}: ${step.boardLine}',
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  step.explanation,
+                                  style: const TextStyle(
+                                    color: Color(0xFFD3E1EC),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
+                        ),
+                    if (_visibleBoardSteps < m.workedSteps.length)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Color(0xFFF4B183)),
+                          ),
+                          onPressed: () {
+                            setState(() => _visibleBoardSteps += 1);
+                          },
+                          icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                          label: Text(
+                            'Siguiente paso (${_visibleBoardSteps + 1}/${m.workedSteps.length})',
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
-                'Practica lo aprendido',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: TitiTheme.navy,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Practica lo aprendido',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: TitiTheme.navy,
+                    ),
+                  ),
+                  if (_chosenAnswers.isNotEmpty)
+                    Chip(
+                      label: Text(
+                        'Aciertos: $correctCount / ${m.questions.length}',
+                      ),
+                      backgroundColor: const Color(0xFFE6F3F1),
+                      side: BorderSide.none,
+                      labelStyle: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: TitiTheme.teal,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 10),
               ...List.generate(m.questions.length, (qIndex) {
@@ -206,7 +289,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 14),
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -222,7 +305,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                         Text(
                           q.prompt,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                             color: TitiTheme.navy,
                           ),

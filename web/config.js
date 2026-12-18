@@ -50,7 +50,7 @@ window.TITI_CONFIG = {
   ],
 
   downloads: {
-    version: "v1.0.0",
+    version: "v1.1.0",
     // Reemplaza por el link directo a tu GitHub Release cuando publiques una versión
     androidApkUrl: "https://github.com/jhomac2/estudia-con-titi/releases/latest/download/TITI-Android.apk",
     windowsExeUrl: "https://github.com/jhomac2/estudia-con-titi/releases/latest/download/TITI-Windows.zip",
