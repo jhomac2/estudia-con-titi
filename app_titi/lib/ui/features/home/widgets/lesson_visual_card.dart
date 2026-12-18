@@ -207,6 +207,80 @@ class LessonVisualCard extends StatelessWidget {
           _BoxData('Textual < 40 pal.', '"..." (Apellido, Año, p. #)', 'Entre comillas', TitiTheme.navy),
           _BoxData('Textual ≥ 40 pal.', 'Bloque con sangría', 'Sin comillas', TitiTheme.coral),
         ]);
+      case LessonVisualType.mcmMcdGrid:
+        return _gridBoxes(const [
+          _BoxData('MCM', 'Coincidir / Futuro', 'Todos al MAYOR exponente', TitiTheme.teal),
+          _BoxData('MCD', 'Repartir exacto', 'Comunes al MENOR exponente', TitiTheme.coral),
+        ]);
+      case LessonVisualType.scientificScale:
+        return _chipFlow(
+          'La coma viajera (a × 10ⁿ):',
+          const ['45 000', '← 4 saltos', '4,5 × 10⁴', '|', '0,007', '→ 3 saltos', '7 × 10⁻³'],
+          TitiTheme.navy,
+        );
+      case LessonVisualType.inequalityLine:
+        return _tierList(const [
+          ('Abierto ( )  <  >', 'NO incluye al extremo', TitiTheme.teal),
+          ('Cerrado [ ]  ≤  ≥', 'SÍ incluye al extremo', TitiTheme.navy),
+          ('× o ÷ por NEGATIVO (-)', '¡Gira el signo! (< pasa a >)', TitiTheme.danger),
+        ]);
+      case LessonVisualType.geometryShapes:
+        return _gridBoxes(const [
+          _BoxData('Triángulo', 'A = (b × h) / 2', 'Ángulos suman 180°', TitiTheme.coral),
+          _BoxData('Rectángulo', 'A = b × h', 'P = 2(b + h)', TitiTheme.navy),
+          _BoxData('Círculo', 'A = πr²', 'Borde P = 2πr', TitiTheme.teal),
+        ]);
+      case LessonVisualType.logMirror:
+        return _chipFlow(
+          'El espejo de la potencia:',
+          const ['log₂(8) = 3', '⟺', '2³ = 8', '|', 'log_b(1) = 0', '|', 'log_b(b) = 1'],
+          TitiTheme.coral,
+        );
+      case LessonVisualType.calculusSlope:
+        return _gridBoxes(const [
+          _BoxData('Det. 2×2', 'ad - bc', 'Principal − Secundaria', TitiTheme.navy),
+          _BoxData('Derivada xⁿ', 'n · xⁿ⁻¹', 'Baja y resta 1', TitiTheme.teal),
+          _BoxData('Constante', 'd/dx(7) = 0', 'No cambia', TitiTheme.coral),
+        ]);
+      case LessonVisualType.syllableHiatus:
+        return _gridBoxes(const [
+          _BoxData('Fuertes', 'A · E · O', 'Dos juntas = HIATO (se separan)', TitiTheme.coral),
+          _BoxData('Débiles', 'I · U', 'Con fuerte = DIPTONGO (juntas)', TitiTheme.teal),
+          _BoxData('Con tilde', 'í · ú', 'Rompe el diptongo: pa-ís', TitiTheme.navy),
+        ]);
+      case LessonVisualType.wordRelations:
+        return _gridBoxes(const [
+          _BoxData('Sinónimo', 'Igual sentido', 'rápido / veloz', TitiTheme.teal),
+          _BoxData('Antónimo', 'Opuesto', 'efímero / duradero', TitiTheme.coral),
+          _BoxData('Homófono', 'Igual sonido', 'tuvo / tubo', TitiTheme.navy),
+          _BoxData('Parónimo', 'Parecido', 'aptitud / actitud', Color(0xFFD98A2B)),
+        ]);
+      case LessonVisualType.verbTimeline:
+        return _tierList(const [
+          ('Indicativo', 'Hecho real ("Estudia hoy")', TitiTheme.navy),
+          ('Subjuntivo', 'Deseo / duda ("Ojalá estudie")', TitiTheme.teal),
+          ('Imperativo', 'Orden / consejo ("¡Estudia!")', TitiTheme.coral),
+        ]);
+      case LessonVisualType.languageVices:
+        return _gridBoxes(const [
+          _BoxData('Dequeísmo', 'Sobran "de"', 'Creo ESO → creo que', TitiTheme.danger),
+          _BoxData('Queísmo', 'Falta "de"', 'Seguro DE ESO → de que', TitiTheme.coral),
+          _BoxData('Pleonasmo', 'Redundancia', 'Subir para arriba ✗', TitiTheme.navy),
+          _BoxData('Anfibología', 'Doble sentido', 'Frase ambigua', Color(0xFFD98A2B)),
+        ]);
+      case LessonVisualType.textTypesGrid:
+        return _gridBoxes(const [
+          _BoxData('Narrativo', 'Cámara de cine', 'Cuenta hechos', TitiTheme.navy),
+          _BoxData('Descriptivo', 'Fotografía', 'Pinta detalles', TitiTheme.teal),
+          _BoxData('Expositivo', 'Enciclopedia', 'Informa objetivo', Color(0xFFD98A2B)),
+          _BoxData('Argumentativo', 'Juicio / Tesis', 'Convence con pruebas', TitiTheme.coral),
+        ]);
+      case LessonVisualType.literaryTimeline:
+        return _chipFlow(
+          'Línea del tiempo:',
+          const ['Romanticismo (emoción)', '→', 'Realismo (sociedad)', '→', 'Modernismo (música)', '→', 'Vanguardia (ruptura)'],
+          TitiTheme.teal,
+        );
     }
   }
 

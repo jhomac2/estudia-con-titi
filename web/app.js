@@ -1,300 +1,322 @@
 (function () {
   const cfg = window.TITI_CONFIG;
 
-  function buildWhatsAppUrl(message) {
-    const num = (cfg.contact.whatsappNumber || "").replace(/\D/g, "");
-    return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+  function waUrl(message) {
+    const cleanNum = (cfg.contact.whatsappNumber || "").replace(/\D/g, "");
+    return `https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`;
   }
 
-  function initStaticBindings() {
-    document.getElementById("brand-name").textContent = cfg.brand.name;
-    document.getElementById("hero-eyebrow").textContent = `${cfg.brand.countryLabel} · 8.º EGB a 3.º BGU`;
-    document.getElementById("nav-whatsapp").href = buildWhatsAppUrl(
-      `Hola, vengo de la web de ${cfg.brand.name} y quiero información sobre clases y la app ${cfg.brand.appName}.`
-    );
+  // Hydrate brand, contact, downloads & footer
+  document.getElementById("brand-name").textContent = cfg.brand.name;
+  document.getElementById("footer-brand").textContent = cfg.brand.name;
+  document.getElementById("nav-whatsapp").href = waUrl(
+    `Hola, quiero información sobre ${cfg.brand.name} y la app TITI.`
+  );
+  document.getElementById("dl-android").href = cfg.downloads.androidApkUrl;
+  document.getElementById("dl-windows").href = cfg.downloads.windowsExeUrl;
+  document.getElementById("dl-notes").textContent =
+    `${cfg.downloads.version} · ${cfg.downloads.notes}`;
+  document.getElementById("version-badge").textContent =
+    `Versión ${cfg.downloads.version} · 100% offline`;
 
-    const dlAndroid = document.getElementById("dl-android");
-    const dlWindows = document.getElementById("dl-windows");
-    dlAndroid.href = cfg.downloads.androidApkUrl;
-    dlWindows.href = cfg.downloads.windowsExeUrl;
-    document.getElementById("dl-notes").textContent =
-      `Versión ${cfg.downloads.version} · ${cfg.downloads.notes}`;
+  document.getElementById("footer-designed-by").textContent =
+    cfg.footer.designedByText;
+  document.getElementById("footer-tiktok-handle").textContent =
+    cfg.footer.tiktokHandle;
+  document.getElementById("footer-designer-link").href = cfg.footer.tiktokUrl;
 
-    document.getElementById("footer-brand").textContent = cfg.brand.name;
-    document.getElementById("footer-designed-by").textContent = cfg.footer.designedByText;
-    document.getElementById("footer-tiktok-handle").textContent = cfg.footer.tiktokHandle;
-    document.getElementById("footer-designer-link").href = cfg.footer.tiktokUrl;
-  }
+  // Auto-fetch latest GitHub release version silently so landing stays current
+  fetch("https://api.github.com/repos/jhomac2/estudia-con-titi/releases/latest")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !data.tag_name) return;
+      document.getElementById("version-badge").textContent =
+        `Última versión ${data.tag_name} · 100% offline`;
+      document.getElementById("dl-notes").textContent =
+        `${data.tag_name} · ${cfg.downloads.notes}`;
+    })
+    .catch(() => {});
 
-  function renderTeachers() {
-    const container = document.getElementById("teachers-grid");
-    container.innerHTML = cfg.teachers
-      .map(
-        (t) => `
-        <article class="card">
-          <span class="badge">${t.badge}</span>
-          <h3>${t.area}</h3>
-          <div class="teacher-role">${t.name} · ${t.role}</div>
-          <p style="color: var(--ink-muted); margin-bottom: 0;">${t.description}</p>
-          <ul class="check-list">
-            ${t.highlights.map((h) => `<li>${h}</li>`).join("")}
-          </ul>
-        </article>
-      `
-      )
-      .join("");
-  }
+  // Full 36-module curriculum lists
+  const mathTopics = [
+    "8.º EGB · Ley de los Signos (Amigos y Enemigos)",
+    "8.º EGB · Suma y Resta de Enteros (Billetera y Deudas)",
+    "8.º EGB · Jerarquía de Operaciones (PEMDAS)",
+    "8.º EGB · MCM y MCD (Coincidir vs. Repartir)",
+    "8.º-9.º EGB · Fracciones sin Miedo (Pizzas y Carita Feliz)",
+    "9.º EGB · Decimales y Notación Científica",
+    "9.º EGB · Potenciación y Radicación",
+    "8.º-9.º EGB · Despejar la X (El Puente y el Peaje)",
+    "9.º-10.º EGB · Regla de Tres y Porcentajes",
+    "9.º-10.º EGB · Polinomios (Manzanas con Manzanas)",
+    "10.º EGB-1.º BGU · Productos Notables y Factorización",
+    "9.º-10.º EGB · Geometría Plana (Perímetros, Áreas y Ángulos)",
+    "1.º BGU · Inecuaciones e Intervalos (El Giro del Signo)",
+    "1.º-2.º BGU · Sistemas 2×2 y Función Lineal",
+    "2.º-3.º BGU · Ecuación Cuadrática, Pitágoras y SOH-CAH-TOA",
+    "2.º-3.º BGU · Exponenciales y Logaritmos",
+    "3.º BGU · Estadística, Probabilidad y Límites Básicos",
+    "3.º BGU · Matrices 2×2 y Derivadas Básicas",
+  ];
+  const langTopics = [
+    "8.º EGB · Tilde Diacrítica (Guardaespaldas vs. Persona)",
+    "8.º EGB · Acentuación SEGA (Edificio de Sílabas)",
+    "8.º EGB · Sílabas, Diptongo, Triptongo e Hiato",
+    "8.º-9.º EGB · Ortografía sin Dudas: B/V, C/S/Z y H",
+    "8.º-9.º EGB · Sinónimos, Antónimos, Homófonos y Parónimos",
+    "8.º-10.º EGB · Los 4 'Porqués' sin Confusión",
+    "8.º-10.º EGB · La Coma y el Punto y Coma",
+    "9.º EGB · Categorías Gramaticales",
+    "9.º-10.º EGB · Sujeto, Predicado y Oraciones Compuestas",
+    "10.º EGB · Verbos: Indicativo, Subjuntivo e Imperativo",
+    "10.º EGB-1.º BGU · Cohesión, Coherencia y Conectores",
+    "1.º BGU · Vicios del Lenguaje (Dequeísmo, Pleonasmo y Más)",
+    "1.º-2.º BGU · Comprensión Lectora e Inferencia",
+    "1.º-2.º BGU · Figuras Literarias (Símil, Metáfora, Hipérbole)",
+    "2.º BGU · Tipologías Textuales",
+    "2.º-3.º BGU · Ensayo Argumentativo, Tesis y Falacias",
+    "3.º BGU · Lectura Crítica Avanzada y Normas APA 7",
+    "3.º BGU · Corrientes Literarias y Redacción Formal",
+  ];
 
-  function renderPlans() {
-    const container = document.getElementById("plans-grid");
-    container.innerHTML = cfg.plans
-      .map((plan) => {
-        const msg = `Hola, me interesa el plan "${plan.name}" (${cfg.currency}${plan.price} ${plan.period}) de ${cfg.brand.name}.`;
-        return `
-          <article class="card plan-card ${plan.featured ? "featured" : ""}">
-            <div>
-              ${plan.badge ? `<span class="badge badge-accent">${plan.badge}</span>` : ""}
-              <h3>${plan.name}</h3>
-              <div class="plan-price">${cfg.currency}${plan.price} <span>${plan.period}</span></div>
-              <p style="color: var(--ink-muted); font-size: 0.94rem;">${plan.description}</p>
-              <ul class="check-list">
-                ${plan.features.map((f) => `<li>${f}</li>`).join("")}
-              </ul>
-            </div>
-            <a class="btn ${plan.featured ? "btn-primary" : "btn-secondary"}" style="margin-top: 22px; width: 100%;" href="${buildWhatsAppUrl(msg)}" target="_blank" rel="noopener">
-              ${plan.ctaLabel}
-            </a>
-          </article>
-        `;
-      })
-      .join("");
-  }
+  const mathList = document.getElementById("math-curriculum-list");
+  mathTopics.forEach((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    mathList.appendChild(li);
+  });
+  const langList = document.getElementById("lang-curriculum-list");
+  langTopics.forEach((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    langList.appendChild(li);
+  });
 
-  const QUIZ_BANK = {
-    basica: [
-      {
-        subject: "Lenguaje",
-        question: 'Elige la opción correcta: "___ cuaderno está sobre la mesa, pero ___ no vino."',
-        options: ["El / el", "Él / el", "El / él", "Él / él"],
-        answer: 2,
-        explanation:
-          'El primer "El" acompaña a "cuaderno" (guardaespaldas, sin tilde). El segundo "él" reemplaza a una persona (con tilde).'
-      },
-      {
-        subject: "Lenguaje",
-        question: 'En "En el patio jugó el perro", ¿cuál es el sujeto?',
-        options: ["En el patio", "Jugó", "El perro", "Patio"],
-        answer: 2,
-        explanation:
-          'Pregunta al verbo "¿Quién jugó?": "El perro". El sujeto puede estar al final.'
-      },
-      {
-        subject: "Lenguaje",
-        question: '¿Qué opción completa bien: "Llegué tarde ___ hubo tráfico"?',
-        options: ["por qué", "porque", "porqué", "por que"],
-        answer: 1,
-        explanation:
-          '"Porque" junto y sin tilde se usa para dar una respuesta o explicación.'
-      },
-      {
-        subject: "Matemáticas",
-        question: "Calcula (-4) × (-5) usando la regla de Amigos (+) y Enemigos (-):",
-        options: ["-20", "+20", "-9", "+9"],
-        answer: 1,
-        explanation:
-          "El enemigo (-) de mi enemigo (-) se vuelve mi amigo (+). Por eso (-4) × (-5) = +20."
-      },
-      {
-        subject: "Matemáticas",
-        question: "Si 2x + 4 = 14, ¿cuánto vale x?",
-        options: ["x = 9", "x = 5", "x = 10", "x = 7"],
-        answer: 1,
-        explanation:
-          "El +4 cruza el puente restando (2x = 10) y el 2 pasa dividiendo (x = 5)."
-      },
-      {
-        subject: "Matemáticas",
-        question: "¿Cuánto es 1/2 + 1/3?",
-        options: ["2/5", "5/6", "2/6", "1/5"],
-        answer: 1,
-        explanation:
-          "Carita feliz: denominador 2×3 = 6; arriba (1×3 + 2×1) = 5. Resultado: 5/6."
-      }
-    ],
-    bachillerato: [
-      {
-        subject: "Lenguaje",
-        question: 'Identifica la figura literaria: "Tus palabras son cuchillos."',
-        options: ["Símil", "Metáfora", "Hipérbaton", "Onomatopeya"],
-        answer: 1,
-        explanation:
-          'Dice directamente que una cosa ES otra, sin usar la palabra "como": es una metáfora.'
-      },
-      {
-        subject: "Lenguaje",
-        question: "¿Qué conector sirve para contrastar dos ideas en un ensayo?",
-        options: ["Asimismo", "Sin embargo", "En conclusión", "Por añadidura"],
-        answer: 1,
-        explanation:
-          '"Sin embargo" funciona como giro o contraste de argumentos.'
-      },
-      {
-        subject: "Lenguaje",
-        question: '¿En cuál oración está bien usado "el porqué"?',
-        options: [
-          "¿El porqué no viniste?",
-          "No entiendo el porqué de tu decisión.",
-          "Estudio el porqué quiero pasar.",
-          "Dime el porqué llegaste."
-        ],
-        answer: 1,
-        explanation:
-          '"El porqué" equivale a "el motivo" o "la razón" y va junto con tilde.'
-      },
-      {
-        subject: "Matemáticas",
-        question: "¿Cuál es el desarrollo correcto de (x + 3)²?",
-        options: ["x² + 9", "x² + 3x + 9", "x² + 6x + 9", "2x + 6"],
-        answer: 2,
-        explanation:
-          "Además de x² y 9, están los dos rectángulos del medio: 2 · x · 3 = 6x."
-      },
-      {
-        subject: "Matemáticas",
-        question: "Si 4 pintores tardan 6 horas, ¿cuánto tardarán 8 pintores al mismo ritmo?",
-        options: ["12 horas", "3 horas", "4 horas", "2 horas"],
-        answer: 1,
-        explanation:
-          "Más pintores = menos horas (regla de tres inversa): (4 × 6) / 8 = 3 horas."
-      },
-      {
-        subject: "Matemáticas",
-        question: "Resuelve la ecuación: 3(x - 2) = 15",
-        options: ["x = 7", "x = 5", "x = 3", "x = 9"],
-        answer: 0,
-        explanation:
-          "3x - 6 = 15 → 3x = 21 → x = 7."
-      }
-    ]
-  };
+  // Teachers
+  const teachersGrid = document.getElementById("teachers-grid");
+  cfg.teachers.forEach((t) => {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.innerHTML = `
+      <span class="card-badge">${t.badge}</span>
+      <h3>${t.area}</h3>
+      <div style="font-weight:800; color:var(--coral); margin-bottom:4px;">${t.name}</div>
+      <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:10px;">${t.role}</div>
+      <p style="font-size:0.93rem; margin:0;">${t.description}</p>
+      <ul class="feature-list">${t.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>
+    `;
+    teachersGrid.appendChild(el);
+  });
 
-  let currentLevel = "basica";
-  let currentIndex = 0;
+  // Plans
+  const plansGrid = document.getElementById("plans-grid");
+  cfg.plans.forEach((p) => {
+    const el = document.createElement("article");
+    el.className = p.featured ? "card card-featured" : "card";
+    el.innerHTML = `
+      ${p.badge ? `<span class="card-badge">${p.badge}</span>` : ""}
+      <h3>${p.name}</h3>
+      <div class="price">${cfg.currency}${p.price} <span>${p.period}</span></div>
+      <p style="font-size:0.92rem; color:var(--ink-muted); margin:0;">${p.description}</p>
+      <ul class="feature-list">${p.features.map((f) => `<li>${f}</li>`).join("")}</ul>
+      <a class="btn ${p.featured ? "btn-primary" : "btn-dark"}" style="width:100%;" target="_blank" rel="noopener"
+         href="${waUrl(`Hola, quiero adquirir el plan "${p.name}" (${cfg.currency}${p.price} ${p.period}).`)}">
+         ${p.ctaLabel}
+      </a>
+    `;
+    plansGrid.appendChild(el);
+  });
+
+  // Interactive Arcade 30s + Diagnostic Quiz
+  const questionPool = [
+    { topic: "Signos", prompt: "¿Cuánto es (-5) × (-4)?", options: ["-20", "+20", "-9", "+9"], answer: 1, explain: "Menos por menos = más (amigo de mi enemigo)." },
+    { topic: "Enteros", prompt: "¿Cuánto es -6 - 4?", options: ["+10", "-2", "-10", "+2"], answer: 2, explain: "Debes 6 y debes 4 → en total debes 10 (-10)." },
+    { topic: "Tilde diacrítica", prompt: "Completa: '___ libro está sobre la mesa.'", options: ["Tú", "Tu", "Tü", "Tù"], answer: 1, explain: "Acompaña a un sustantivo ('libro') → sin tilde." },
+    { topic: "PEMDAS", prompt: "¿Cuánto es 3 + 4 × 2?", options: ["14", "11", "10", "24"], answer: 1, explain: "Primero 4×2 = 8, luego 3+8 = 11." },
+    { topic: "Acentuación", prompt: "¿Qué palabra lleva tilde siempre?", options: ["Esdrújula", "Aguda", "Grave", "Ninguna"], answer: 0, explain: "Todas las esdrújulas llevan tilde siempre." },
+    { topic: "Ecuaciones", prompt: "Si 2x + 6 = 14, ¿cuánto vale x?", options: ["10", "4", "7", "8"], answer: 1, explain: "2x = 14 - 6 = 8 → x = 4." },
+    { topic: "Porqués", prompt: "'No fui ___ estaba lloviendo.'", options: ["por qué", "porque", "porqué", "por que"], answer: 1, explain: "Explica la causa → junto y sin tilde (porque)." },
+    { topic: "Derivadas", prompt: "¿Cuál es la derivada de x³?", options: ["3x²", "x²", "3x³", "2x³"], answer: 0, explain: "Bajas el 3 y restas 1 arriba: 3x²." },
+    { topic: "Diptongo e hiato", prompt: "¿Cuál palabra tiene HIATO?", options: ["Cielo", "Fuego", "Poeta", "Ciudad"], answer: 2, explain: "En 'po-e-ta' hay dos vocales fuertes juntas." },
+    { topic: "Logaritmos", prompt: "¿Cuánto vale log₂(8)?", options: ["2", "3", "4", "16"], answer: 1, explain: "Porque 2³ = 8." },
+  ];
+
+  const stage = document.getElementById("interactive-stage");
+  const restartBtn = document.getElementById("game-restart");
+  const modeTabs = document.querySelectorAll(".pill-tab");
+  let mode = "arcade";
+  let timerId = null;
+  let secs = 30;
+  let idx = 0;
+  let score = 0;
+  let streak = 0;
   let answered = false;
-  let scores = { Lenguaje: 0, Matemáticas: 0 };
 
-  function renderQuiz() {
-    const stage = document.getElementById("quiz-stage");
-    const questions = QUIZ_BANK[currentLevel];
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
 
-    if (currentIndex >= questions.length) {
-      const total = scores.Lenguaje + scores.Matemáticas;
-      const levelLabel = currentLevel === "basica" ? "8.º a 10.º EGB" : "1.º a 3.º Bachillerato";
-      const recommendation =
-        total <= 3
-          ? "Te recomendamos arrancar con nuestro paquete de Nivelación desde cero + App TITI."
-          : total <= 5
-            ? "Tienes buena base, pero hay detalles clave por reforzar con práctica guiada en TITI."
-            : "¡Excelente base! Con el simulador de TITI puedes asegurar nota máxima en pruebas e ingreso.";
+  function renderArcadeStart() {
+    stopTimer();
+    stage.innerHTML = `
+      <div class="result-panel">
+        <div class="q-topic">Desafío rápido</div>
+        <div class="q-prompt">¿Cuántos puntos haces en 30 segundos?</div>
+        <p style="color:var(--ink-muted); font-size:0.92rem; margin:0 0 18px;">
+          3 aciertos seguidos activan <strong>Combo ×2</strong>. ¡Sin descargar nada todavía!
+        </p>
+        <button id="arcade-start-btn" class="btn btn-primary" type="button">⚡ Empezar Relámpago 30s</button>
+      </div>
+    `;
+    document.getElementById("arcade-start-btn").onclick = startArcade;
+  }
 
-      const waMsg = `Hola ${cfg.brand.name}, hice el test diagnóstico (${levelLabel}) y saqué ${total}/6 (Lenguaje: ${scores.Lenguaje}/3, Matemáticas: ${scores.Matemáticas}/3). Quiero info de clases y la app TITI.`;
+  function startArcade() {
+    stopTimer();
+    secs = 30;
+    idx = 0;
+    score = 0;
+    streak = 0;
+    renderArcadeQuestion();
+    timerId = setInterval(() => {
+      secs -= 1;
+      const t = document.getElementById("arcade-time");
+      if (t) t.textContent = `⏱ ${secs}s`;
+      if (secs <= 0) {
+        stopTimer();
+        renderArcadeEnd();
+      }
+    }, 1000);
+  }
 
+  function renderArcadeQuestion() {
+    const q = questionPool[idx % questionPool.length];
+    const mult = streak >= 3 ? 2 : 1;
+    stage.innerHTML = `
+      <div class="hud-row">
+        <span id="arcade-time" class="hud-badge hud-timer">⏱ ${secs}s</span>
+        <span class="hud-badge hud-score">⭐ ${score} pts</span>
+        ${mult > 1 ? `<span class="hud-badge" style="color:var(--coral);">🔥 Combo ×${mult}</span>` : ""}
+      </div>
+      <div class="q-topic">${q.topic}</div>
+      <div class="q-prompt">${q.prompt}</div>
+      <div class="options-grid">
+        ${q.options.map((o, i) => `<button class="option-btn" data-i="${i}" type="button">${o}</button>`).join("")}
+      </div>
+    `;
+    stage.querySelectorAll(".option-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const pick = Number(btn.dataset.i);
+        if (pick === q.answer) {
+          streak += 1;
+          score += streak >= 3 ? 2 : 1;
+        } else {
+          streak = 0;
+        }
+        idx += 1;
+        renderArcadeQuestion();
+      };
+    });
+  }
+
+  function renderArcadeEnd() {
+    stage.innerHTML = `
+      <div class="result-panel">
+        <div class="q-topic">¡Tiempo cumplido!</div>
+        <div class="result-score">${score} pts</div>
+        <p style="color:var(--ink-muted); margin:0 0 16px;">
+          ¡Imagina jugar los retos completos de <strong>60s</strong>, el <strong>Cazador de Errores</strong> y las <strong>36 lecciones</strong> offline en tu celular o PC!
+        </p>
+        <div class="hero-actions" style="justify-content:center;">
+          <button id="arcade-retry" class="btn btn-primary" type="button">Jugar otra vez</button>
+          <a href="#app-titi" class="btn btn-dark">Descargar TITI</a>
+        </div>
+      </div>
+    `;
+    document.getElementById("arcade-retry").onclick = startArcade;
+  }
+
+  function renderDiagnostico() {
+    stopTimer();
+    const list = questionPool.slice(0, 6);
+    if (idx >= list.length) {
       stage.innerHTML = `
-        <div class="quiz-summary">
-          <h3>Resultado de tu diagnóstico (${levelLabel})</h3>
-          <div class="score-grid">
-            <div class="score-tile"><strong>${total} / 6</strong><span>Puntaje total</span></div>
-            <div class="score-tile"><strong>${scores.Lenguaje} / 3</strong><span>Lenguaje</span></div>
-            <div class="score-tile"><strong>${scores.Matemáticas} / 3</strong><span>Matemáticas</span></div>
-          </div>
-          <p style="margin: 0; color: var(--ink-muted);">${recommendation}</p>
-          <div class="hero-actions" style="margin-bottom: 0;">
-            <a class="btn btn-primary" href="${buildWhatsAppUrl(waMsg)}" target="_blank" rel="noopener">
-              Enviar resultado por WhatsApp y pedir asesoría
-            </a>
-            <a class="btn btn-secondary" href="#app-titi">Descargar App TITI</a>
-          </div>
+        <div class="result-panel">
+          <div class="q-topic">Resultado diagnóstico</div>
+          <div class="result-score">${score} / ${list.length}</div>
+          <p style="color:var(--ink-muted); margin:0 0 16px;">
+            ${score >= 5 ? "¡Excelente base! TITI te lleva directo a temas de Bachillerato y preuniversitario." : "Refuerza las bases paso a paso con esquemas visuales y flashcards dentro de TITI."}
+          </p>
+          <a href="#planes" class="btn btn-primary">Ver planes y descargar</a>
         </div>
       `;
       return;
     }
-
-    const q = questions[currentIndex];
-    stage.innerHTML = `
-      <div class="quiz-question-card">
-        <div class="quiz-progress">Pregunta ${currentIndex + 1} de ${questions.length} · Área: ${q.subject}</div>
-        <h3 style="margin-bottom: 6px;">${q.question}</h3>
-        <div class="quiz-options">
-          ${q.options
-            .map(
-              (opt, idx) =>
-                `<button class="quiz-option" type="button" data-idx="${idx}">${opt}</button>`
-            )
-            .join("")}
-        </div>
-        <div id="quiz-feedback-slot"></div>
-      </div>
-    `;
-
+    const q = list[idx];
     answered = false;
-    stage.querySelectorAll(".quiz-option").forEach((btn) => {
-      btn.addEventListener("click", () => {
+    stage.innerHTML = `
+      <div class="hud-row">
+        <span class="hud-badge">Pregunta ${idx + 1} / ${list.length}</span>
+        <span class="hud-badge hud-score">Aciertos: ${score}</span>
+      </div>
+      <div class="q-topic">${q.topic}</div>
+      <div class="q-prompt">${q.prompt}</div>
+      <div class="options-grid">
+        ${q.options.map((o, i) => `<button class="option-btn" data-i="${i}" type="button">${o}</button>`).join("")}
+      </div>
+      <div id="diag-feedback"></div>
+    `;
+    stage.querySelectorAll(".option-btn").forEach((btn) => {
+      btn.onclick = () => {
         if (answered) return;
         answered = true;
-        const chosen = Number(btn.getAttribute("data-idx"));
-        const buttons = stage.querySelectorAll(".quiz-option");
-        buttons.forEach((b) => (b.disabled = true));
-
-        if (chosen === q.answer) {
-          btn.classList.add("correct");
-          scores[q.subject] += 1;
-        } else {
-          btn.classList.add("wrong");
-          buttons[q.answer].classList.add("correct");
-        }
-
-        const slot = document.getElementById("quiz-feedback-slot");
-        slot.innerHTML = `
-          <div class="quiz-feedback">
-            <strong>${chosen === q.answer ? "¡Correcto!" : "Ojo con este detalle:"}</strong>
-            ${q.explanation}
-            <div style="margin-top: 12px;">
-              <button id="quiz-next" class="btn btn-dark btn-sm" type="button">
-                ${currentIndex + 1 < questions.length ? "Siguiente pregunta" : "Ver mi resultado"}
-              </button>
+        const pick = Number(btn.dataset.i);
+        const ok = pick === q.answer;
+        if (ok) score += 1;
+        stage.querySelectorAll(".option-btn").forEach((b, bi) => {
+          b.disabled = true;
+          if (bi === q.answer) b.classList.add("correct");
+          else if (bi === pick) b.classList.add("wrong");
+        });
+        document.getElementById("diag-feedback").innerHTML = `
+          <div class="feedback-box">
+            <strong>${ok ? "¡Correcto!" : "Explicación:"}</strong> ${q.explain}
+            <div style="margin-top:10px; text-align:right;">
+              <button id="diag-next" class="btn btn-primary btn-sm" type="button">Siguiente →</button>
             </div>
           </div>
         `;
-        document.getElementById("quiz-next").addEventListener("click", () => {
-          currentIndex += 1;
-          renderQuiz();
-        });
-      });
+        document.getElementById("diag-next").onclick = () => {
+          idx += 1;
+          renderDiagnostico();
+        };
+      };
     });
   }
 
-  function initQuizEvents() {
-    document.querySelectorAll(".pill-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".pill-tab").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        currentLevel = tab.getAttribute("data-level") || "basica";
-        currentIndex = 0;
-        scores = { Lenguaje: 0, Matemáticas: 0 };
-        renderQuiz();
-      });
-    });
+  modeTabs.forEach((tab) => {
+    tab.onclick = () => {
+      modeTabs.forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      mode = tab.dataset.mode;
+      idx = 0;
+      score = 0;
+      streak = 0;
+      if (mode === "arcade") renderArcadeStart();
+      else renderDiagnostico();
+    };
+  });
 
-    document.getElementById("quiz-restart").addEventListener("click", () => {
-      currentIndex = 0;
-      scores = { Lenguaje: 0, Matemáticas: 0 };
-      renderQuiz();
-    });
-  }
+  restartBtn.onclick = () => {
+    idx = 0;
+    score = 0;
+    streak = 0;
+    if (mode === "arcade") renderArcadeStart();
+    else renderDiagnostico();
+  };
 
-  initStaticBindings();
-  renderTeachers();
-  renderPlans();
-  initQuizEvents();
-  renderQuiz();
+  renderArcadeStart();
 })();

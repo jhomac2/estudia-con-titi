@@ -24,6 +24,12 @@ enum LessonVisualType {
   coordinateLines,
   triangleTrig,
   statsBars,
+  mcmMcdGrid,
+  scientificScale,
+  inequalityLine,
+  geometryShapes,
+  logMirror,
+  calculusSlope,
   guardBodyguard,
   segaBuilding,
   spellingShield,
@@ -36,6 +42,12 @@ enum LessonVisualType {
   literaryPrism,
   essayPillars,
   apaCitation,
+  syllableHiatus,
+  wordRelations,
+  verbTimeline,
+  languageVices,
+  textTypesGrid,
+  literaryTimeline,
 }
 
 /// Interactive tap-to-flip flashcard summarizing a key rule or trap.

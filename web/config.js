@@ -50,7 +50,7 @@ window.TITI_CONFIG = {
   ],
 
   downloads: {
-    version: "v1.1.0",
+    version: "v1.2.0",
     // Reemplaza por el link directo a tu GitHub Release cuando publiques una versión
     androidApkUrl: "https://github.com/jhomac2/estudia-con-titi/releases/latest/download/TITI-Android.apk",
     windowsExeUrl: "https://github.com/jhomac2/estudia-con-titi/releases/latest/download/TITI-Windows.zip",
@@ -68,10 +68,10 @@ window.TITI_CONFIG = {
       featured: false,
       description: "Ideal para estudiar por tu cuenta sin internet en Android o Windows.",
       features: [
-        "Módulos completos de Matemáticas y Lenguaje (8.º a 3.º BGU)",
-        "Analogías claras + ejercicios con solución paso a paso",
-        "Simulador de examen con cronómetro y revisión de errores",
-        "Licencia activada en tu dispositivo"
+        "36 módulos completos de Matemáticas, Álgebra y Lenguaje (8.º a 3.º BGU)",
+        "Esquemas visuales, flashcards interactivas y pizarrón paso a paso",
+        "Arcade con Relámpago 60s, Cazador de Errores y Laboratorio de Gráficas",
+        "Actualizaciones automáticas conservando tu licencia y progreso"
       ],
       ctaLabel: "Pedir licencia mensual"
     },
@@ -99,10 +99,10 @@ window.TITI_CONFIG = {
       featured: false,
       description: "Cubre todo el trimestre escolar ahorrando frente al plan mensual.",
       features: [
-        "Acceso total durante 90 días a todas las unidades",
+        "Acceso total durante 90 días a las 36 unidades y juegos Arcade",
         "Funciona 100% offline en celular Android o PC Windows",
-        "Ideal para repaso continuo y pruebas de bloque",
-        "Soporte para renovación rápida"
+        "Ideal para repaso continuo, pruebas de bloque y supletorios",
+        "Soporte prioritario y actualizaciones directas"
       ],
       ctaLabel: "Pedir pack 90 días"
     }

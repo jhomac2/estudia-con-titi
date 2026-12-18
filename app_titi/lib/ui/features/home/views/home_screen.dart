@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:app_titi/data/services/app_update_service.dart';
 import 'package:app_titi/domain/models/curriculum_models.dart';
 import 'package:app_titi/domain/models/license_models.dart';
 import 'package:app_titi/ui/core/titi_theme.dart';
+import 'package:app_titi/ui/features/arcade/views/arcade_hub_screen.dart';
 import 'package:app_titi/ui/features/exam/view_models/exam_view_model.dart';
 import 'package:app_titi/ui/features/exam/views/exam_simulator_screen.dart';
 import 'package:app_titi/ui/features/home/view_models/home_view_model.dart';
@@ -18,9 +22,10 @@ class HomeScreen extends StatefulWidget {
     required this.homeViewModel,
     required this.examViewModel,
     required this.licenseViewModel,
+    this.autoCheckUpdates = true,
   });
 
-  /// Study modules and progress ViewModel.
+  /// Study modules, Arcade, XP, and update ViewModel.
   final HomeViewModel homeViewModel;
 
   /// Timed exam simulator ViewModel.
@@ -29,6 +34,9 @@ class HomeScreen extends StatefulWidget {
   /// Offline licensing ViewModel.
   final LicenseViewModel licenseViewModel;
 
+  /// Whether to run a background GitHub Releases check on startup.
+  final bool autoCheckUpdates;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -36,6 +44,68 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   static const double _largeScreenBreakpoint = 720;
   int _selectedTab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoCheckUpdates) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.homeViewModel.checkForUpdates();
+      });
+    }
+  }
+
+  Future<void> _handleUpdateTap(AppUpdateInfo info) async {
+    final service = widget.homeViewModel.updateService;
+    if (Platform.isWindows && info.windowsZipUrl != null) {
+      double progress = 0;
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              title: Text('Actualizando a v${info.latestVersion}...'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Descargando la nueva versión de TITI. Tu licencia y progreso se conservarán intactos.',
+                  ),
+                  const SizedBox(height: 14),
+                  LinearProgressIndicator(
+                    value: progress > 0 ? progress : null,
+                    color: TitiTheme.coral,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final ok = await service.downloadAndInstallWindowsUpdate(
+        info,
+        onProgress: (p) => progress = p,
+      );
+      if (!ok && mounted) {
+        Navigator.of(context).pop();
+        await service.openExternalUrl(info.releaseUrl);
+      }
+      return;
+    }
+
+    final url = (Platform.isAndroid && info.androidApkUrl != null)
+        ? info.androidApkUrl!
+        : info.releaseUrl;
+    final opened = await service.openExternalUrl(url);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Abre este enlace para actualizar: ${info.releaseUrl}'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         final hasFullAccess = widget.licenseViewModel.hasFullAccess;
         final licenseStatus = widget.licenseViewModel.status;
+        final updateInfo = widget.homeViewModel.availableUpdate;
 
         final body = switch (_selectedTab) {
           0 => _SubjectFeed(
@@ -54,21 +125,47 @@ class _HomeScreenState extends State<HomeScreen> {
               homeViewModel: widget.homeViewModel,
               hasFullAccess: hasFullAccess,
               licenseStatus: licenseStatus,
-              onGoToLicense: () => setState(() => _selectedTab = 3),
+              updateInfo: updateInfo,
+              onUpdateTap: _handleUpdateTap,
+              onGoToLicense: () => setState(() => _selectedTab = 4),
             ),
           1 => _SubjectFeed(
               subject: SubjectArea.lenguaje,
               homeViewModel: widget.homeViewModel,
               hasFullAccess: hasFullAccess,
               licenseStatus: licenseStatus,
-              onGoToLicense: () => setState(() => _selectedTab = 3),
+              updateInfo: updateInfo,
+              onUpdateTap: _handleUpdateTap,
+              onGoToLicense: () => setState(() => _selectedTab = 4),
             ),
-          2 => ExamSimulatorScreen(
+          2 => ArcadeHubScreen(
+              homeViewModel: widget.homeViewModel,
+              hasFullAccess: hasFullAccess,
+              onGoToLicense: () => setState(() => _selectedTab = 4),
+            ),
+          3 => ExamSimulatorScreen(
               viewModel: widget.examViewModel,
               hasFullAccess: hasFullAccess,
-              onGoToLicense: () => setState(() => _selectedTab = 3),
+              onGoToLicense: () => setState(() => _selectedTab = 4),
             ),
-          _ => LicenseScreen(viewModel: widget.licenseViewModel),
+          _ => LicenseScreen(
+              viewModel: widget.licenseViewModel,
+              onCheckUpdates: () async {
+                final found = await widget.homeViewModel.checkForUpdates();
+                if (!context.mounted) return;
+                if (found != null) {
+                  await _handleUpdateTap(found);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Ya tienes la última versión disponible (o estás sin conexión).',
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
         };
 
         return LayoutBuilder(
@@ -76,24 +173,40 @@ class _HomeScreenState extends State<HomeScreen> {
             final isWide = constraints.maxWidth >= _largeScreenBreakpoint;
             return Scaffold(
               appBar: AppBar(
-                title: const Row(
+                title: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 15,
-                      backgroundColor: TitiTheme.navy,
-                      child: Text(
-                        'T',
-                        style: TextStyle(
-                          color: TitiTheme.ivory,
-                          fontWeight: FontWeight.w800,
-                        ),
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/images/titi_hero.jpg',
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                    SizedBox(width: 10),
-                    Text('TITI · Estudia con TITI'),
+                    const SizedBox(width: 10),
+                    const Flexible(
+                      child: Text(
+                        'TITI · Estudia con TITI',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
                 actions: [
+                  if (widget.homeViewModel.streakDays > 0 && isWide)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Chip(
+                        avatar: const Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 16,
+                          color: TitiTheme.coral,
+                        ),
+                        label: Text('${widget.homeViewModel.streakDays}d'),
+                        backgroundColor: TitiTheme.sand,
+                        side: BorderSide.none,
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.only(right: 12),
                     child: ActionChip(
@@ -111,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       backgroundColor: TitiTheme.sand,
                       side: BorderSide.none,
-                      onPressed: () => setState(() => _selectedTab = 3),
+                      onPressed: () => setState(() => _selectedTab = 4),
                     ),
                   ),
                 ],
@@ -120,10 +233,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? Row(
                       children: [
                         NavigationRail(
-                          minWidth: 96,
+                          minWidth: 104,
                           selectedIndex: _selectedTab,
-                          onDestinationSelected: (i) =>
-                              setState(() => _selectedTab = i),
+                          onDestinationSelected: (i) {
+                            widget.homeViewModel.loadProgress();
+                            setState(() => _selectedTab = i);
+                          },
                           backgroundColor: TitiTheme.sand,
                           labelType: NavigationRailLabelType.all,
                           destinations: const [
@@ -136,6 +251,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               icon: Icon(Icons.menu_book_outlined),
                               selectedIcon: Icon(Icons.menu_book_rounded),
                               label: Text('Lenguaje'),
+                            ),
+                            NavigationRailDestination(
+                              icon: Icon(Icons.sports_esports_outlined),
+                              selectedIcon: Icon(Icons.sports_esports_rounded),
+                              label: Text('Arcade'),
                             ),
                             NavigationRailDestination(
                               icon: Icon(Icons.quiz_outlined),
@@ -158,24 +278,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? null
                   : NavigationBar(
                       selectedIndex: _selectedTab,
-                      onDestinationSelected: (i) =>
-                          setState(() => _selectedTab = i),
+                      onDestinationSelected: (i) {
+                        widget.homeViewModel.loadProgress();
+                        setState(() => _selectedTab = i);
+                      },
                       backgroundColor: TitiTheme.surface,
                       destinations: const [
                         NavigationDestination(
                           icon: Icon(Icons.calculate_outlined),
                           selectedIcon: Icon(Icons.calculate_rounded),
-                          label: 'Matemáticas',
+                          label: 'Mate',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.menu_book_outlined),
                           selectedIcon: Icon(Icons.menu_book_rounded),
-                          label: 'Lenguaje',
+                          label: 'Lengua',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.sports_esports_outlined),
+                          selectedIcon: Icon(Icons.sports_esports_rounded),
+                          label: 'Arcade',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.quiz_outlined),
                           selectedIcon: Icon(Icons.quiz_rounded),
-                          label: 'Simulador',
+                          label: 'Examen',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.vpn_key_outlined),
@@ -198,6 +325,8 @@ class _SubjectFeed extends StatelessWidget {
     required this.homeViewModel,
     required this.hasFullAccess,
     required this.licenseStatus,
+    required this.updateInfo,
+    required this.onUpdateTap,
     required this.onGoToLicense,
   });
 
@@ -205,15 +334,20 @@ class _SubjectFeed extends StatelessWidget {
   final HomeViewModel homeViewModel;
   final bool hasFullAccess;
   final LicenseStatus? licenseStatus;
+  final AppUpdateInfo? updateInfo;
+  final Future<void> Function(AppUpdateInfo info) onUpdateTap;
   final VoidCallback onGoToLicense;
 
   @override
   Widget build(BuildContext context) {
     final modules = homeViewModel.modulesForSubject(subject);
     final completed = homeViewModel.completedModules;
-    final subjectTitle = subject == SubjectArea.matematicas
+    final isMath = subject == SubjectArea.matematicas;
+    final subjectTitle = isMath
         ? 'Matemáticas y Álgebra desde cero'
         : 'Lenguaje, Ortografía y Lectura';
+    final bannerAsset =
+        isMath ? 'assets/images/titi_math.jpg' : 'assets/images/titi_language.jpg';
 
     return Center(
       child: ConstrainedBox(
@@ -221,11 +355,101 @@ class _SubjectFeed extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (updateInfo != null) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE6F3F1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: TitiTheme.teal),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.system_update_rounded, color: TitiTheme.teal),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '¡Nueva versión v${updateInfo!.latestVersion} disponible!',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: TitiTheme.navy,
+                            ),
+                          ),
+                          const Text(
+                            'Conserva tu licencia y progreso al actualizar.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: TitiTheme.slate,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: () => onUpdateTap(updateInfo!),
+                      child: const Text('Actualizar'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            // Illustrated Subject Banner
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: AspectRatio(
+                aspectRatio: 16 / 7,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(bannerAsset, fit: BoxFit.cover),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            TitiTheme.navy.withValues(alpha: 0.72),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 12,
+                      child: Text(
+                        subjectTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black54,
+                              blurRadius: 6,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             _ProgressHeader(
-              title: subjectTitle,
               completedCount: completed.length,
               totalCount: homeViewModel.totalModulesCount,
               bestExamPct: homeViewModel.bestExamPct,
+              xp: homeViewModel.xp,
+              streakDays: homeViewModel.streakDays,
               licenseStatus: licenseStatus,
               onGoToLicense: onGoToLicense,
             ),
@@ -276,6 +500,8 @@ class _SubjectFeed extends StatelessWidget {
                           isCompleted: isDone,
                           onMarkCompleted: () =>
                               homeViewModel.markCompleted(m.id),
+                          onWrongQuestion: homeViewModel.recordWrongQuestion,
+                          onCorrectQuestion: homeViewModel.resolveWrongQuestion,
                         ),
                       ),
                     );
@@ -399,18 +625,20 @@ class _SubjectFeed extends StatelessWidget {
 
 class _ProgressHeader extends StatelessWidget {
   const _ProgressHeader({
-    required this.title,
     required this.completedCount,
     required this.totalCount,
     required this.bestExamPct,
+    required this.xp,
+    required this.streakDays,
     required this.licenseStatus,
     required this.onGoToLicense,
   });
 
-  final String title;
   final int completedCount;
   final int totalCount;
   final int bestExamPct;
+  final int xp;
+  final int streakDays;
   final LicenseStatus? licenseStatus;
   final VoidCallback onGoToLicense;
 
@@ -421,19 +649,10 @@ class _ProgressHeader extends StatelessWidget {
     return Card(
       color: TitiTheme.sand,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: TitiTheme.navy,
-              ),
-            ),
-            const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(
@@ -445,13 +664,13 @@ class _ProgressHeader extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Wrap(
-              spacing: 16,
-              runSpacing: 8,
+              spacing: 14,
+              runSpacing: 6,
               children: [
                 Text(
-                  'Módulos completados: $completedCount / $totalCount',
+                  'Módulos: $completedCount / $totalCount',
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: TitiTheme.navy,
                   ),
                 ),
@@ -460,6 +679,13 @@ class _ProgressHeader extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: TitiTheme.teal,
+                  ),
+                ),
+                Text(
+                  '$xp XP · Racha ${streakDays}d',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: TitiTheme.coral,
                   ),
                 ),
               ],

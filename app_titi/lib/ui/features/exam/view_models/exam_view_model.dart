@@ -105,13 +105,24 @@ class ExamViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ends the exam, stops the timer, and persists the percentage score.
+  /// Ends the exam, stops the timer, persists the score, and saves missed questions.
   Future<void> finishExam() async {
     _timer?.cancel();
     _timer = null;
     if (_phase == ExamPhase.finished) return;
     _phase = ExamPhase.finished;
-    await _progressRepository.recordExamResult(scorePercentage);
+    for (var i = 0; i < _questions.length; i++) {
+      final q = _questions[i];
+      if (_selectedAnswers[i] == q.correctIndex) {
+        await _progressRepository.resolveWrongQuestion(q.id);
+      } else {
+        await _progressRepository.recordWrongQuestion(q.id);
+      }
+    }
+    await _progressRepository.recordExamResult(
+      scorePercentage,
+      correctCount: correctCount,
+    );
     notifyListeners();
   }
 

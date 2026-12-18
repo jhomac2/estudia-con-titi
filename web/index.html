@@ -3,27 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estudia con TITI — Lenguaje y Matemáticas desde cero (8.º EGB a 3.º BGU)</title>
+  <title>Estudia con TITI — Lenguaje, Matemáticas y Juegos Offline (8.º EGB a 3.º BGU)</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-row">
       <a href="#inicio" class="brand-mark">
-        <span class="brand-pill">T</span>
+        <img src="assets/titi_hero.jpg" alt="Mascota TITI" class="brand-avatar" />
         <span id="brand-name">Estudia con TITI</span>
       </a>
       <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#docentes">Docentes</a>
-        <a href="#diagnostico">Test gratis</a>
+        <a href="#temario">Temario</a>
+        <a href="#juega">Juega</a>
         <a href="#app-titi">App TITI</a>
+        <a href="#docentes">Docentes</a>
         <a href="#planes">Planes</a>
       </nav>
       <a id="nav-whatsapp" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">
-        Escribir por WhatsApp
+        WhatsApp
       </a>
     </div>
   </header>
@@ -32,64 +34,104 @@
     <section id="inicio" class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow" id="hero-eyebrow">8.º de Básica a 3.º de Bachillerato</span>
-          <h1>Aprende Lenguaje y Matemáticas sin memorizar como robot.</h1>
+          <span class="eyebrow" id="hero-eyebrow">8.º EGB a 3.º Bachillerato · Android & Windows</span>
+          <h1>Aprende <span class="accent-coral">Matemáticas</span> y <span class="accent-teal">Lenguaje</span> jugando y sin memorizar.</h1>
           <p class="hero-lead" id="hero-tagline">
-            Nivelaciones claras con ejemplos de la vida real y nuestra app nativa <strong>TITI</strong> para estudiar y hacer simuladores sin internet en Android y Windows.
+            Nuestra app nativa <strong>TITI</strong> explica desde lo más básico hasta preuniversitario con esquemas visuales, flashcards, jueguitos Arcade y simuladores que funcionan <strong>100% sin internet</strong>.
           </p>
           <div class="hero-actions">
-            <a href="#diagnostico" class="btn btn-primary">Hacer mini-test diagnóstico gratis</a>
-            <a href="#app-titi" class="btn btn-secondary">Descargar App TITI</a>
+            <a href="#app-titi" class="btn btn-primary">Descargar App TITI</a>
+            <a href="#juega" class="btn btn-secondary">Probar Relámpago 30s</a>
           </div>
-          <div class="trust-row">
-            <span>✓ Docente titulada en Educación Básica (UTN)</span>
-            <span>✓ Matemáticas y Álgebra desde cero</span>
-            <span>✓ App Android (.apk) y Windows (.exe)</span>
+          <div class="stats-strip">
+            <div class="stat-pill"><strong>36</strong><span>Lecciones</span></div>
+            <div class="stat-pill"><strong>144</strong><span>Ejercicios</span></div>
+            <div class="stat-pill"><strong>108</strong><span>Flashcards</span></div>
+            <div class="stat-pill"><strong>100%</strong><span>Offline</span></div>
           </div>
         </div>
 
-        <aside class="chalkboard-card" aria-label="Ejemplo de clase en el pizarrón">
-          <span class="chalkboard-tag">Ejemplo de clase · Pizarrón TITI</span>
-          <h3>Ley de signos: Amigos y Enemigos</h3>
-          <div class="analogy-row">
-            <div>(+) = Amigo &nbsp;|&nbsp; (-) = Enemigo</div>
-            <div>(+) × (+) = (+) → Amigo de amigo = Amigo</div>
-            <div>(-) × (-) = (+) → Enemigo de enemigo = Amigo</div>
-            <div>(+) × (-) = (-) → Amigo de enemigo = Enemigo</div>
+        <div class="hero-visual">
+          <div class="mascot-frame">
+            <img src="assets/titi_hero.jpg" alt="TITI: niño estudiando con su cachorrito blanco" />
+            <div class="floating-badge badge-top">🔥 Rachas, XP y Medallas</div>
+            <div class="floating-badge badge-bottom">🔄 Actualizaciones automáticas</div>
           </div>
-          <p class="analogy-note">
-            Así enseñamos cada tema en nuestros videos, clases en vivo y dentro de la app TITI: primero entiendes el porqué y luego practicas paso a paso.
-          </p>
-        </aside>
+        </div>
       </div>
     </section>
 
-    <section id="docentes" class="section section-sand">
+    <section id="temario" class="section section-sand">
       <div class="container">
         <div class="section-head">
-          <h2>Un equipo cercano para acompañarte de verdad</h2>
-          <p>Combinamos formación pedagógica universitaria en Lenguaje con explicaciones claras de Matemáticas y Álgebra desde las bases.</p>
-        </div>
-        <div id="teachers-grid" class="cards-2"></div>
-      </div>
-    </section>
-
-    <section id="diagnostico" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Mini-Test Diagnóstico Gratuito</h2>
-          <p>Descubre en 2 minutos cómo estás en Lenguaje y Matemáticas. Al finalizar verás tu puntaje y qué refuerzo te conviene.</p>
+          <span class="section-kicker">Ruta completa paso a paso</span>
+          <h2>De las bases desde cero hasta preuniversitario</h2>
+          <p>Nada de párrafos eternos: cada tema combina esquema visual, analogía cotidiana, flashcards interactivas, pizarrón paso a paso y ejercicios corregidos.</p>
         </div>
 
-        <div class="quiz-box">
-          <div class="quiz-controls">
-            <div class="pill-tabs" role="tablist" aria-label="Nivel escolar">
-              <button class="pill-tab active" type="button" data-level="basica">8.º a 10.º EGB</button>
-              <button class="pill-tab" type="button" data-level="bachillerato">1.º a 3.º Bachillerato</button>
+        <div class="subject-showcase">
+          <article class="showcase-card">
+            <div class="showcase-media">
+              <img src="assets/titi_math.jpg" alt="Matemáticas y Álgebra con TITI" />
+              <span class="subject-tag tag-coral">18 Lecciones · 72 Ejercicios</span>
             </div>
-            <button id="quiz-restart" class="btn btn-secondary btn-sm" type="button">Reiniciar test</button>
+            <div class="showcase-body">
+              <h3>Matemáticas y Álgebra</h3>
+              <p>Desde ley de signos, deudas y fracciones hasta logaritmos, matrices 2×2 y derivadas básicas.</p>
+              <details class="curriculum-details">
+                <summary>Ver las 18 lecciones incluidas</summary>
+                <ul id="math-curriculum-list"></ul>
+              </details>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media">
+              <img src="assets/titi_language.jpg" alt="Lenguaje y Literatura con TITI" />
+              <span class="subject-tag tag-teal">18 Lecciones · 72 Ejercicios</span>
+            </div>
+            <div class="showcase-body">
+              <h3>Lenguaje, Ortografía y Lectura</h3>
+              <p>Desde tilde diacrítica, diptongo/hiato y puntuación hasta ensayo argumentativo, vicios y APA 7.</p>
+              <details class="curriculum-details">
+                <summary>Ver las 18 lecciones incluidas</summary>
+                <ul id="lang-curriculum-list"></ul>
+              </details>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="juega" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Aprende sin aburrirte</span>
+          <h2>Prueba el Mini-Juego Relámpago 30s</h2>
+          <p>Así de ágil se practica dentro de la app TITI. Haz 3 aciertos seguidos para activar Combo ×2 y reta a tus amigos.</p>
+        </div>
+
+        <div class="arcade-demo">
+          <div class="arcade-side">
+            <img src="assets/titi_trophy.jpg" alt="Niño celebrando trofeo con su cachorrito blanco" />
+            <div class="arcade-highlights">
+              <div><strong>⚡ Relámpago 60s:</strong> combos y récord personal</div>
+              <div><strong>🔍 Cazador de Errores:</strong> detecta fallos reales</div>
+              <div><strong>📊 Lab de Gráficas:</strong> sliders de rectas y parábolas</div>
+              <div><strong>🔁 Repaso Inteligente:</strong> solo tus errores pendientes</div>
+            </div>
           </div>
-          <div id="quiz-stage"></div>
+
+          <div class="quiz-box">
+            <div class="quiz-controls">
+              <div class="pill-tabs" role="tablist">
+                <button class="pill-tab active" type="button" data-mode="arcade">Relámpago 30s</button>
+                <button class="pill-tab" type="button" data-mode="diagnostico">Mini-Test Diagnóstico</button>
+              </div>
+              <button id="game-restart" class="btn btn-secondary btn-sm" type="button">Reiniciar</button>
+            </div>
+            <div id="interactive-stage"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -97,55 +139,87 @@
     <section id="app-titi" class="section section-sand">
       <div class="container download-box">
         <div>
-          <span class="badge badge-accent">Aplicación nativa real · 100% offline</span>
-          <h2>Descarga la app TITI en tu celular Android o PC Windows</h2>
+          <span id="version-badge" class="badge badge-accent">Versión v1.2.0 · 100% offline</span>
+          <h2>Descarga TITI en tu celular Android o PC Windows</h2>
           <p>
-            No depende de navegador ni de internet para estudiar. Incluye mini-lecciones con analogías, ejercicios con solución paso a paso y simulador de examen con cronómetro.
+            Se adapta a pantallas de teléfono y escritorio. Además, cuando publicamos nuevas lecciones o mejoras, <strong>la propia app te avisa para actualizar</strong> sin perder tu licencia ni tu progreso.
           </p>
           <div class="hero-actions" style="margin-top: 22px;">
             <a id="dl-android" class="btn btn-primary" href="#" target="_blank" rel="noopener">
-              Descargar para Android (.apk)
+              Descargar Android (.apk)
             </a>
             <a id="dl-windows" class="btn btn-dark" href="#" target="_blank" rel="noopener">
-              Descargar para Windows (.exe)
+              Descargar Windows (.zip)
             </a>
           </div>
-          <p id="dl-notes" style="font-size: 0.88rem; color: var(--ink-muted); margin: 0;"></p>
+          <p id="dl-notes" class="dl-notes"></p>
         </div>
 
         <div class="steps-mini">
           <div class="step-item">
             <span class="step-num">1</span>
             <div>
-              <strong>Instala TITI y prueba gratis</strong>
-              <div style="font-size: 0.9rem; color: var(--ink-muted);">Abre la app y explora la lección de muestra gratuita en Lenguaje y Matemáticas.</div>
+              <strong>Instala y prueba gratis</strong>
+              <p>Explora las lecciones de muestra, el Relámpago y el Laboratorio de Gráficas sin pagar.</p>
             </div>
           </div>
           <div class="step-item">
             <span class="step-num">2</span>
             <div>
               <strong>Envíanos tu ID de Dispositivo</strong>
-              <div style="font-size: 0.9rem; color: var(--ink-muted);">En la pantalla de activación verás tu código único (ej. <code>TITI-7K4M-9P2Q</code>).</div>
+              <p>Copia tu código único (ej. <code>TITI-7K4M-9P2Q</code>) desde la pestaña Licencia.</p>
             </div>
           </div>
           <div class="step-item">
             <span class="step-num">3</span>
             <div>
-              <strong>Pega tu licencia y estudia offline</strong>
-              <div style="font-size: 0.9rem; color: var(--ink-muted);">Recibes tu clave por WhatsApp con los días contratados y desbloqueas todo al instante.</div>
+              <strong>Activa y recibe futuras mejoras</strong>
+              <p>Pega tu clave personal offline y disfruta las 36 lecciones, juegos Arcade y actualizaciones directas.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="planes" class="section">
+    <section id="docentes" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Planes accesibles para empezar hoy</h2>
-          <p>Elige si prefieres solo la aplicación TITI para practicar a tu ritmo o nivelaciones en vivo junto con la app.</p>
+          <span class="section-kicker">Respaldo pedagógico real</span>
+          <h2>Un equipo cercano que explica con claridad</h2>
+          <p>Combinamos docencia titulada en Educación Básica con enseñanza práctica de Matemáticas y Álgebra desde cero.</p>
+        </div>
+        <div id="teachers-grid" class="cards-2"></div>
+      </div>
+    </section>
+
+    <section id="planes" class="section section-sand">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Inversión accesible</span>
+          <h2>Planes para empezar hoy mismo</h2>
+          <p>Elige solo la aplicación TITI para estudiar a tu ritmo o acompáñala con nivelaciones en vivo.</p>
         </div>
         <div id="plans-grid" class="cards-3"></div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container faq-container">
+        <div class="section-head">
+          <h2>Preguntas frecuentes</h2>
+        </div>
+        <details class="faq-item">
+          <summary>¿Necesito internet para estudiar en TITI?</summary>
+          <p>No. Todas las 36 lecciones, 144 ejercicios, flashcards, laboratorio de gráficas, simulador y juegos Arcade funcionan 100% sin conexión. Solo usa internet opcionalmente para avisarte si salió una nueva versión.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Si actualizo a una versión nueva pierdo mi licencia o progreso?</summary>
+          <p>No. Tanto en Android como en Windows tus datos y tu licencia Ed25519 se guardan aparte y se conservan intactos al actualizar.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Funciona en cualquier celular Android y computadora Windows?</summary>
+          <p>Sí. La interfaz se adapta automáticamente: barra inferior cómoda en celular y menú lateral amplio con pizarrón grande en PC.</p>
+        </details>
       </div>
     </section>
   </main>
@@ -154,7 +228,7 @@
     <div class="container footer-row">
       <div>
         <strong id="footer-brand">Estudia con TITI</strong>
-        <div style="font-size: 0.86rem; opacity: 0.8;">Lenguaje y Matemáticas de 8.º EGB a 3.º de Bachillerato · App TITI</div>
+        <div class="footer-sub">Lenguaje, Matemáticas y Juegos Offline · 8.º EGB a 3.º Bachillerato</div>
       </div>
       <a id="footer-designer-link" class="designer-link" href="https://www.tiktok.com/@cabascango.cyber" target="_blank" rel="noopener">
         <span id="footer-designed-by">Diseñado por</span>

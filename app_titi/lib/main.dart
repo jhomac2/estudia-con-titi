@@ -49,11 +49,13 @@ class TitiApp extends StatelessWidget {
     required this.homeViewModel,
     required this.examViewModel,
     required this.licenseViewModel,
+    this.autoCheckUpdates = true,
   });
 
   final HomeViewModel homeViewModel;
   final ExamViewModel examViewModel;
   final LicenseViewModel licenseViewModel;
+  final bool autoCheckUpdates;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +67,7 @@ class TitiApp extends StatelessWidget {
         homeViewModel: homeViewModel,
         examViewModel: examViewModel,
         licenseViewModel: licenseViewModel,
+        autoCheckUpdates: autoCheckUpdates,
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:app_titi/data/repositories/curriculum_repository.dart';
 import 'package:app_titi/data/repositories/license_repository.dart';
 import 'package:app_titi/data/repositories/progress_repository.dart';
+import 'package:app_titi/data/services/app_update_service.dart';
 import 'package:app_titi/data/services/license_crypto_service.dart';
 import 'package:app_titi/domain/models/curriculum_models.dart';
 import 'package:app_titi/main.dart';
@@ -19,13 +20,13 @@ const String _validToken =
     'TITI1.eyJkIjoiVElUSS1URVNULTk5OTkiLCJlIjoiMjAyNy0wMS0xNyIsImkiOiIyMDI2LTEyLTE4IiwicCI6Ik1lbnN1YWwgMzAgZGlhcyIsInYiOjF9.oh7F74vHcR-dgciPhMfKd1H8KmVEM1MBVrPlRjO-SfRYa2vYTGpUIdckGcfhWmZmr8m28HPBMl4uCrbfyCtLAQ';
 
 void main() {
-  test('Curriculum includes 24 progressive modules and balanced exam bank', () {
+  test('Curriculum includes 36 progressive modules and balanced exam bank', () {
     final repo = CurriculumRepository();
     final math = repo.getModules(subject: SubjectArea.matematicas);
     final lang = repo.getModules(subject: SubjectArea.lenguaje);
 
-    expect(math.length, 12);
-    expect(lang.length, 12);
+    expect(math.length, 18);
+    expect(lang.length, 18);
     for (final module in [...math, ...lang]) {
       expect(module.flashcards.length, greaterThanOrEqualTo(3));
       expect(module.questions.length, greaterThanOrEqualTo(4));
@@ -37,8 +38,34 @@ void main() {
     expect(mixedExam.any((q) => q.subject == SubjectArea.lenguaje), isTrue);
   });
 
+  test('AppUpdateService compares semantic versions accurately', () {
+    expect(AppUpdateService.isNewerVersion('v1.3.0', '1.2.0'), isTrue);
+    expect(AppUpdateService.isNewerVersion('1.2.1', '1.2.0'), isTrue);
+    expect(AppUpdateService.isNewerVersion('v1.2.0', '1.2.0'), isFalse);
+    expect(AppUpdateService.isNewerVersion('v1.1.9', '1.2.0'), isFalse);
+  });
+
+  test('ProgressRepository tracks XP, streak, and wrong-question queue', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = ProgressRepository(prefs: prefs);
+
+    await repo.markModuleCompleted('mat-01-signos');
+    expect(repo.getXp(), 100);
+    expect(repo.getStreakDays(), 1);
+
+    await repo.recordWrongQuestion('mat-01-q1');
+    expect(repo.getWrongQuestionIds(), contains('mat-01-q1'));
+    await repo.resolveWrongQuestion('mat-01-q1');
+    expect(repo.getWrongQuestionIds(), isNot(contains('mat-01-q1')));
+
+    final isRec = await repo.recordArcadeScore(7);
+    expect(isRec, isTrue);
+    expect(repo.getArcadeBestScore(), 7);
+  });
+
   testWidgets(
-      'Free preview shows visual diagram, flip flashcards, and license activation unlocks TITI',
+      'Free preview shows visual diagram, flip flashcards, Arcade tab, and license activation unlocks TITI',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -70,10 +97,15 @@ void main() {
         homeViewModel: homeVm,
         examViewModel: examVm,
         licenseViewModel: licenseVm,
+        autoCheckUpdates: false,
       ),
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Ley de los Signos: Amigos y Enemigos'),
+      250.0,
+    );
     expect(find.text('Ley de los Signos: Amigos y Enemigos'), findsOneWidget);
     expect(find.text('Gratis'), findsOneWidget);
 
@@ -102,6 +134,11 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Arcade'));
+    await tester.pumpAndSettle();
+    expect(find.text('Relámpago 60s'), findsOneWidget);
+    expect(find.text('Laboratorio de Gráficas'), findsOneWidget);
 
     await tester.tap(find.text('Licencia'));
     await tester.pumpAndSettle();

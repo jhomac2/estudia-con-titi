@@ -11,10 +11,14 @@ class LicenseScreen extends StatefulWidget {
   const LicenseScreen({
     super.key,
     required this.viewModel,
+    this.onCheckUpdates,
   });
 
   /// Backing ViewModel.
   final LicenseViewModel viewModel;
+
+  /// Optional callback to check GitHub Releases for app updates.
+  final VoidCallback? onCheckUpdates;
 
   @override
   State<LicenseScreen> createState() => _LicenseScreenState();
@@ -201,6 +205,35 @@ class _LicenseScreenState extends State<LicenseScreen> {
                         ),
                       ],
                     ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    leading: const Icon(
+                      Icons.system_update_rounded,
+                      color: TitiTheme.teal,
+                    ),
+                    title: const Text(
+                      'Versión instalada: v1.2.0',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: TitiTheme.navy,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Las actualizaciones conservan tu licencia y tu progreso.',
+                    ),
+                    trailing: widget.onCheckUpdates == null
+                        ? null
+                        : OutlinedButton(
+                            onPressed: widget.onCheckUpdates,
+                            child: const Text('Buscar'),
+                          ),
                   ),
                 ),
               ],

@@ -13,6 +13,8 @@ class ModuleDetailScreen extends StatefulWidget {
     required this.module,
     required this.isCompleted,
     required this.onMarkCompleted,
+    this.onWrongQuestion,
+    this.onCorrectQuestion,
   });
 
   /// Module content to display.
@@ -23,6 +25,12 @@ class ModuleDetailScreen extends StatefulWidget {
 
   /// Callback invoked when the student finishes or marks the module done.
   final Future<void> Function() onMarkCompleted;
+
+  /// Optional callback when a student misses a practice question.
+  final Future<void> Function(String questionId)? onWrongQuestion;
+
+  /// Optional callback when a student answers correctly.
+  final Future<void> Function(String questionId)? onCorrectQuestion;
 
   @override
   State<ModuleDetailScreen> createState() => _ModuleDetailScreenState();
@@ -335,6 +343,11 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                                       setState(() {
                                         _chosenAnswers[qIndex] = optIndex;
                                       });
+                                      if (optIndex == q.correctIndex) {
+                                        widget.onCorrectQuestion?.call(q.id);
+                                      } else {
+                                        widget.onWrongQuestion?.call(q.id);
+                                      }
                                     },
                               child: Container(
                                 width: double.infinity,
